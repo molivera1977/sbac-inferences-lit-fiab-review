@@ -35,7 +35,7 @@ const NEXT_SECS     = 8;
 const STORAGE_KEY   = 'ilfiab_session_v1';
 const SCORES_KEY    = 'ilfiab_scores_v1';
 const ILFIAB_SESSION_ID_KEY = 'ilfiab_session_id_v1';
-const SESSION_ID = (() => {
+let SESSION_ID = (() => {   // `let`: a resumed try takes back its own number (12/1)
   let id = localStorage.getItem(ILFIAB_SESSION_ID_KEY);
   if (!id) { id = 'IL-' + Math.random().toString(36).slice(2, 9).toUpperCase(); localStorage.setItem(ILFIAB_SESSION_ID_KEY, id); }
   return id;
@@ -1377,6 +1377,10 @@ const app = {
     this.currentAttemptNum = saved.currentAttemptNum || 1;
     this.events = saved.events || [];
     this.startedAt = saved.startedAt || new Date().toISOString();
+    // 12/1 (Marcos: a try listed twice, both "still going" → "fix the 10 sites"): the page forgets the try's
+    // number when a part starts, so a reopened page made a new one and the resumed try's saves landed on a NEW
+    // sheet row. Take the try's own number back (and keep it, so a reload in the middle still knows it).
+    if (saved.sessionId) { SESSION_ID = saved.sessionId; localStorage.setItem(ILFIAB_SESSION_ID_KEY, SESSION_ID); }
     logEvent('resume');
     this.startTimer();
     this._enterQuestion();
@@ -1384,6 +1388,7 @@ const app = {
 
   saveProgress() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      sessionId:       SESSION_ID,   // 12/1: the try's own number, so a resume keeps it (one row on the sheet)
       studentName:     this.studentName,
       currentForm:     this.currentForm,
       currentBank:     this.currentBank,
