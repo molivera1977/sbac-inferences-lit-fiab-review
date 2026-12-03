@@ -434,6 +434,13 @@ function getFormAttempts(name) {
   return counts;
 }
 
+/* This student's best finished try at a form on this device, or null (the menu shows it: Marcos 12/3) */
+function bestScore(name, form) {
+  const scores = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
+  return scores.filter(s => s.name === name && s.form === form && s.done && s.total > 0)
+    .reduce((best, s) => (!best || s.score / s.total > best.score / best.total ? s : best), null);
+}
+
 function allFormsCompletedOnce(name) {
   const a = getFormAttempts(name);
   return a.A >= 1 && a.B >= 1 && a.C >= 1;
@@ -448,19 +455,21 @@ function applyFormLocks(name) {
     if (!btn) return;
     const done = attempts[form];
     const sub  = btn.querySelector('.form-btn-sub');
+    const best = bestScore(name, form);
+    const got  = best ? `Best: ${best.score} of ${best.total}` : '';
 
     if (done === 0) {
       btn.classList.remove('locked');
       sub.textContent = '3 stories · 10 questions';
     } else if (done === 1 && !allDone1) {
       btn.classList.add('locked');
-      sub.textContent = '✅ Done · finish other forms to retry';
+      sub.textContent = `✅ ${got || 'Done'} · finish other forms to retry`;
     } else if (done === 1 && allDone1) {
       btn.classList.remove('locked');
-      sub.textContent = '🔁 Attempt 2 available';
+      sub.textContent = got ? `🔁 ${got} · Attempt 2 available` : '🔁 Attempt 2 available';
     } else {
       btn.classList.add('locked');
-      sub.textContent = '🔒 2/2 attempts used';
+      sub.textContent = `🔒 ${got ? got + ' · ' : ''}2/2 attempts used`;
     }
   });
 }
