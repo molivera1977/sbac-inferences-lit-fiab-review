@@ -1013,7 +1013,7 @@ const app = {
     let k = 0;
     document.getElementById('key-title').textContent = `✅ Answer key · ${formLabel(form)}`;
     document.getElementById('key-body').innerHTML =
-      `<div class="key-print-head"><h1>SBAC Practice: Inferences Answer Key — ${formLabel(form)}</h1>` +
+      `<div class="key-print-head"><h1>SBAC Practice: Inferences (Literary) Answer Key — ${formLabel(form)}</h1>` +
       `<p>${data.passages.length} stories · ${n} questions · the right answer is marked ✅</p></div>` +
       data.passages.map((P, p) => `<h2 class="key-story">📖 Story ${p + 1} of ${data.passages.length}: ${esc(P.title)}</h2>` +
         data.items.filter(q => q.p === p).map(q =>
@@ -1064,7 +1064,7 @@ const app = {
     document.body.classList.add('teach-on');
     document.getElementById('welcome-panel').classList.add('hidden');
     document.getElementById('student-login-panel').classList.add('hidden');
-    document.getElementById('teach-what').textContent = `${formLabel(TEACH)} · SBAC Practice: Inferences`;
+    document.getElementById('teach-what').textContent = `${formLabel(TEACH)} · SBAC Practice: Inferences (Literary)`;
     document.getElementById('teach-ready').classList.remove('hidden');
   },
 
