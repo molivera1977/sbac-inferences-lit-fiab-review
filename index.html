@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>SBAC Practice: Make &amp; Support Inferences (Literary)</title>
-  <link rel="stylesheet" href="style.css?v=il5-ra4-nav1-teach1-fn1" />
+  <title>SBAC Practice: Make and Support Inferences (Literary)</title>
+  <link rel="stylesheet" href="style.css?v=il2a" />
 </head>
 <body>
 <canvas id="confetti-canvas"></canvas>
@@ -13,8 +13,8 @@
      START SCREEN
 ══════════════════════════════════════════ -->
 <div class="container">
-  <h1>🔍 SBAC Practice: Make &amp; Support Inferences</h1>
-  <p class="welcome-sub">Smarter Balanced FIAB Practice · Literary Text · RL.4.1</p>
+  <h1>🔍 SBAC Practice: Make &amp; Support Inferences (Literary)</h1>
+  <p class="welcome-sub">Smarter Balanced FIAB Practice · RL.4.1</p>
 
   <div id="start-screen">
 
@@ -51,7 +51,7 @@
         <span class="inf-chip c4">🎯 Theme</span>
       </div>
 
-      <p class="welcome-note">Real SBAC question styles · 3 stories per form · instant feedback on every part</p>
+      <p class="welcome-note">🔥 Warm Up → 📘 Review → 📝 Test A → 📝 Test B · 3 stories and 10 questions each · the answer and why after every question</p>
 
       <button class="lgs-btn" data-guest-key="Every question, the right answer and why. Printable." data-guest-start onclick="app.showReadAloudIntro()">🚀 Let's Get Started!</button>
       <div style="text-align:right;margin-top:10px;">
@@ -114,22 +114,52 @@
         </div>
       </div>
 
-      <!-- STEP 2 — CHOOSE A FORM -->
+      <!-- STEP 2 — THE FOUR PARTS (the rebuild, 11/20): Warm Up → Review → Test A → Test B -->
       <div id="form-select-section" class="hidden">
-        <div class="step-card">
-          <span class="step-label">Step 2 — Choose a Form</span>
+        <!-- Warm Up — 2 takes; a 💡 reminder on every question, read aloud by itself -->
+        <div class="step-card" id="warm-up-card">
+          <span class="step-label">Step 1 — Warm Up</span>
           <div class="start-grid">
-            <button class="start-btn" id="btn-form-A" onclick="app.attemptStart('A')">📖 Form A<span class="form-btn-sub">3 stories · 10 questions</span></button>
-            <button class="start-btn" id="btn-form-B" onclick="app.attemptStart('B')">📖 Form B<span class="form-btn-sub">3 stories · 10 questions</span></button>
-            <button class="start-btn" id="btn-form-C" onclick="app.attemptStart('C')">📖 Form C<span class="form-btn-sub">3 stories · 10 questions</span></button>
+            <button class="start-btn warm-up-btn" id="btn-form-W" onclick="app.attemptStart('W')">🔥 Warm Up<span class="form-btn-sub">3 stories · 10 questions · 💡 reminders read to you</span></button>
           </div>
+          <p class="form-note">Start here. A reminder is read to you on every question. Get <strong><span data-need="W"></span> of <span data-points="W"></span></strong> points to open the Review.</p>
         </div>
+
+        <!-- Review — 2 takes; no reminders -->
+        <div class="step-card" id="review-card">
+          <span class="step-label">Step 2 — Review</span>
+          <div class="start-grid">
+            <button class="start-btn review-btn" id="btn-form-R" onclick="app.attemptStart('R')">📘 Review<span class="form-btn-sub">3 stories · 10 questions</span></button>
+          </div>
+          <p class="form-note">Questions like the test, with no reminders. Get <strong><span data-need="R"></span> of <span data-points="R"></span></strong> points to open Test A.</p>
+        </div>
+
+        <!-- Test A — one try; a finished one is locked, a retake needs the Teacher PIN -->
+        <div class="step-card" id="test-a-card">
+          <span class="step-label">Step 3 — Test A</span>
+          <div class="start-grid">
+            <button class="start-btn" id="btn-form-A" onclick="app.attemptStart('A')">📝 Test A<span class="form-btn-sub">3 stories · 10 questions · one try</span></button>
+          </div>
+          <p class="form-note">No reminders. You take it one time, at school. Then Test B opens.</p>
+        </div>
+
+        <!-- Test B — one try, after Test A is finished -->
+        <div class="step-card" id="test-b-card">
+          <span class="step-label">Step 4 — Test B</span>
+          <div class="start-grid">
+            <button class="start-btn" id="btn-form-B" onclick="app.attemptStart('B')">📝 Test B<span class="form-btn-sub">3 stories · 10 questions · one try</span></button>
+          </div>
+          <p class="form-note">No reminders. You take it one time, at school.</p>
+        </div>
+
         <div style="background:#f0f4ff;border:2px solid #a9c4f5;border-radius:12px;
                      padding:12px 16px;margin-bottom:12px;font-size:0.88rem;color:#2c3e50;line-height:1.6;">
-          📋 <strong>Rules:</strong> You get <strong>2 attempts</strong> per form.
-          You must complete <strong>all 3 forms once</strong> before any form unlocks for a second attempt.
-          After 2 attempts a form is locked — your teacher can unlock it if needed.
-          Every form has <strong>different stories</strong>, so a second attempt is real practice.
+          📋 <strong>Rules:</strong> Do the Warm Up and the Review as many times as you like. A second try has new stories.
+          Get <strong><span data-need="W"></span> of <span data-points="W"></span></strong> points on the Warm Up. Then the Review opens.
+          Get <strong><span data-need="R"></span> of <span data-points="R"></span></strong> points on the Review. Then Test A opens.
+          Finish Test A. Then Test B opens.
+          You take each <strong>test one time</strong>, at school. After you finish, it locks.
+          Only your teacher can unlock a retake.
         </div>
         <div style="text-align:center;margin-bottom:8px;">
           <button class="score-btn" onclick="app.showScores()">📊 View Score History</button>
@@ -197,9 +227,9 @@
     <div class="dir-section form-dir">
       <div class="dir-row">
         <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">📖 Step 2 — Pick a Form</h3>
+        <h3 style="margin:0;">📖 Step 2 — Four Parts, in Order</h3>
       </div>
-      <p class="dir-text">Choose Form A, Form B, or Form C. Each form has three short stories and ten questions. The three forms use completely different stories, so a second attempt is real practice and not a memory test.</p>
+      <p class="dir-text">Start with the Warm Up. Then do the Review. Then take Test A, and then Test B. Each part has three short stories and ten questions. On the Warm Up, a reminder is read to you on every question.</p>
     </div>
 
     <div class="dir-section story-dir">
@@ -216,16 +246,16 @@
         <button class="speak-btn" onclick="speakDir(this)">🔊</button>
         <h3 style="margin:0;">🧩 Two Kinds of Questions</h3>
       </div>
-      <p class="dir-text">Some questions are plain multiple choice. Most of them come in two parts. Part A asks you what the story shows — something the author never says straight out. Part B asks you to pick the sentence from the story that proves your answer to Part A. You have to answer both parts before you can confirm. Each part is worth its own point, so you still get credit for the part you get right.</p>
+      <p class="dir-text">Some questions are plain multiple choice. Most of them come in two parts. Part A asks you what the story shows — something the author never says straight out. Part B asks you to pick the sentence from the story that proves your answer to Part A. On one question you click a sentence in the story. You have to answer both parts before you can confirm. Each part is worth its own point, so you still get credit for the part you get right.</p>
       <span class="timer-chip chip-purple">🧩 Part A = the idea · Part B = the proof</span>
     </div>
 
     <div class="dir-section attempts-dir">
       <div class="dir-row">
         <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">🔁 Step 3 — Attempts</h3>
+        <h3 style="margin:0;">🔁 Step 3 — Opening the Next Part</h3>
       </div>
-      <p class="dir-text">You get two attempts for each form. After your first try on all three forms, each form will unlock for one more attempt. After two attempts a form is locked — only your teacher can unlock it.</p>
+      <p class="dir-text">Do the Warm Up and the Review as many times as you like. A second try has new stories. Get <span data-need="W"></span> of <span data-points="W"></span> points on the Warm Up to open the Review. Get <span data-need="R"></span> of <span data-points="R"></span> points on the Review to open Test A. You take each test one time, at school.</p>
     </div>
 
     <div class="dir-section read-dir">
@@ -242,7 +272,7 @@
         <button class="speak-btn" onclick="speakDir(this)">🔊</button>
         <h3 style="margin:0;">⏳ Thinking Timer</h3>
       </div>
-      <p class="dir-text">After you confirm your answer, wait eight seconds before moving on. This gives your brain time to process the feedback — right or wrong!</p>
+      <p class="dir-text">After you confirm your answer, you see if it is right, and why. It is read to you. Wait eight seconds before moving on. This gives your brain time to process the feedback — right or wrong!</p>
       <span class="timer-chip chip-teal">⏳ 8 second pause</span>
     </div>
 
@@ -323,13 +353,16 @@
           <span class="reading-timer-count" id="reading-count">15</span><span>s</span>
         </div>
 
+        <!-- question 7: "Read the paragraph." and the paragraph, on their own lines above the question -->
+        <div id="question-lead" class="question-lead hidden"></div>
+
         <div class="question-header">
           <button class="speak-btn" id="speak-q-btn" onclick="app.speakQuestion()" title="Read question aloud">🔊</button>
           <h2 id="question-text"></h2>
         </div>
 
-        <!-- re-shown excerpt, when an item has one -->
-        <div id="excerpt-box" class="excerpt-box hidden"></div>
+        <!-- 💡 the Warm Up's reminder (a two-part question carries it under Part A) -->
+        <div id="hint-slot"></div>
 
         <div class="options-grid" id="answers" role="radiogroup" aria-label="Answer choices"></div>
 
@@ -354,10 +387,11 @@
        END SCREEN
   ══════════════════════════════════════════ -->
   <div id="end-screen" class="hidden">
-    <h2 style="text-align:center;">🎉 Review Complete!</h2>
+    <h2 id="end-title" style="text-align:center;">🎉 Complete!</h2>
     <p id="final-score-sub" style="text-align:center;color:#666;margin-bottom:0;"></p>
     <span id="final-percent"></span>
     <p id="final-msg" style="font-size:1.3rem;text-align:center;"></p>
+    <p id="final-next" class="final-next hidden"></p>
     <div id="skill-section" class="skill-list hidden">
       <h3>🎯 Skills to Review:</h3>
       <div id="skill-items"></div>
@@ -367,7 +401,7 @@
       <div id="missed-items"></div>
     </div>
     <div class="end-btns">
-      <button class="start-btn" onclick="app.tryAgain()">📋 Back to My Menu<span class="form-btn-sub">Pick another form. You stay signed in.</span></button>
+      <button class="start-btn" onclick="app.tryAgain()">📋 Back to My Menu<span class="form-btn-sub">Pick the next part. You stay signed in.</span></button>
     </div>
     <div class="signout-row" style="text-align:center;margin-top:14px;">
       <button class="signout-btn" onclick="app.restart()">🚪 Sign Out<span class="signout-sub">Only when you are all done. You will go back to the start.</span></button>
@@ -386,7 +420,7 @@
       </div>
       <span id="sb-lock-count" style="min-width:28px;text-align:right;">60</span><span>s</span>
     </div>
-    <p id="no-scores-msg" style="text-align:center;color:#999;display:none;">No scores yet — complete a form to record your first score!</p>
+    <p id="no-scores-msg" style="text-align:center;color:#999;display:none;">No scores yet — finish a part to record your first score!</p>
     <div id="score-list"></div>
     <div id="clear-confirm-panel" class="hidden"
          style="background:#fff3cd;border:2px solid #ffc107;border-radius:12px;padding:16px 20px;margin:14px 0;">
@@ -411,8 +445,9 @@
 
   <!-- ══════════════════════════════════════════
        TEACHER SCREEN (Marcos 11/8: "update the sbac reviews" — the Teacher screen of 10/28): Teacher Access asks the
-       PIN in the page, then one screen — a form, then 👀 Try it as a student or ✅ Answer key. Any form; nothing has
-       to be done first. No Slide Mode: a review has no lesson to teach from. Filled in by script.js.
+       PIN in the page, then one screen — a part (and a take for the Warm Up and the Review), then 👀 Try it as a student
+       or ✅ Answer key. Any part; nothing has to be done first. No Slide Mode: a review has no lesson to teach from.
+       Filled in by script.js.
   ══════════════════════════════════════════ -->
   <div id="teacher-screen" class="hidden">
     <div class="t-bar">
@@ -420,12 +455,16 @@
       <span class="t-note">Nothing here is saved or sent.</span>
       <button type="button" class="t-exit" id="t-exit-btn" onclick="app.exitTeacher()">✕ Exit teacher</button>
     </div>
-    <h3 class="t-h">Form</h3>
+    <h3 class="t-h">Part</h3>
     <div class="t-row" id="t-forms"></div>
+    <div id="t-version-row">
+      <h3 class="t-h">Take <span class="t-h-note">each one has its own stories</span></h3>
+      <div class="t-row" id="t-versions"></div>
+    </div>
     <p class="t-picked" id="t-picked"></p>
     <div class="t-actions">
       <button type="button" class="t-act" id="t-try" onclick="app.teacherTry()">👀 Try it as a student<span>You answer, like a student: each story, then its questions, to the score. ⏩ Skip the wait opens anything that is shut. Nothing is saved.</span></button>
-      <button type="button" class="t-act" id="t-key" onclick="app.teacherKey()">✅ Answer key<span>Every question of this form, story by story, the right answer marked, and why. You can print it.</span></button>
+      <button type="button" class="t-act" id="t-key" onclick="app.teacherKey()">✅ Answer key<span>Every question of this part and take, story by story: the right answer marked, and the why of every choice. You can print it.</span></button>
     </div>
   </div>
 
@@ -471,21 +510,24 @@
   <button type="button" id="teach-back" onclick="app.backToTeacher()">← Teacher screen</button>
 </div>
 
-<script src="share.js?v=tz1"></script>
-<script src="form-label.js?v=1"></script>
+<script src="share.js?v=il2a"></script>
+<script src="form-label.js?v=il2a"></script>
 <!-- Ava reads the site (Marcos 11/16: "work on adding Ava to SBAC"): every line the site can say is recorded ahead in kokoro/
      (Edge en-US-AvaNeural, -12%, the voice of Base Ten and Module 4), and kokoro-voice.js plays them in place of the
-     device voice. The list = site-tests sbac-*-kokoro.spec.js (KOKORO_LIST), recorded by kokoro-voice/make_ava_kokoro.py
-     with AVA_CAPS_AS_WORDS=1. A line with no recording is said by the device voice; ?voice=device turns Ava off.
+     device voice. A line with no recording is said by the device voice; ?voice=device turns Ava off. The rebuild's
+     new stories and questions are not recorded yet: they are said by the device voice until they are.
      Before next-waits.js, which listens to it. -->
-<script src="kokoro/lines.js?v=774ae48c"></script>
-<script src="kokoro-voice.js?v=ks1116"></script>
-<script src="next-waits.js?v=1" data-hold='#next-btn, #lc-next'></script>
-<script src="data/skills.js?v=il5-ra4"></script>
-<script src="data/form_a.js?v=il5-ra4-p1118-cue1"></script>
-<script src="data/form_b.js?v=il5-ra4-p1118-cue1"></script>
-<script src="data/form_c.js?v=il5-ra4-p1118-cue1"></script>
-<script src="spot-sync.js?v=3"></script>
-<script src="script.js?v=il7-ra4-sh2-hl2-nav1-fl1-hush1-r82-keys1-follow1-dir15-voice1-teach1-roster24-rec1-guest1-pab2-rot1118-fresh1-live1-cue1"></script>
+<script src="kokoro/lines.js?v=il2a"></script>
+<script src="kokoro-voice.js?v=il2a"></script>
+<script src="next-waits.js?v=il2a" data-hold='#next-btn, #lc-next'></script>
+<!-- the questions: built from the approved drafts (Warm Up and Review: two takes each) -->
+<script src="data/form_w.js?v=il2a"></script>
+<script src="data/form_r.js?v=il2a"></script>
+<script src="data/form_a.js?v=il2a"></script>
+<script src="data/form_b.js?v=il2a"></script>
+<script src="data/skills.js?v=il2a"></script>
+<script src="school-clock.js?v=il2a"></script>
+<script src="spot-sync.js?v=il2a"></script>
+<script src="script.js?v=il2a"></script>
 </body>
 </html>

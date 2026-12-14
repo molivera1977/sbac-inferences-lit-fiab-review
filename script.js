@@ -1,76 +1,123 @@
 /* ═══════════════════════════════════════════════════════
-   SBAC FIAB REVIEW · Make and Support Inferences (Literary)
-   script.js — engine copied from the SBAC Place Value FIAB
-   Review (forms, attempt locks, resume, read lock, soak
-   timer, teacher review mode, skill report, sheet submit),
-   with the passage layer copied from R.A.D. Online Quiz 1
-   (per-paragraph read-aloud side panel), plus two things
-   neither site had:
-     • a PASSAGE SCREEN — the whole story before its items
-     • type:"ebsr"  — Part A + Part B on one screen, each
-                      part scored and tagged on its own,
-                      exactly the way grid rows score on
-                      the Place Value FIAB
-   (no type) = 4-choice multiple choice, unchanged
+   SBAC PRACTICE · MAKE AND SUPPORT INFERENCES (LITERARY) · Grade 4 FIAB · script.js
+   Mr. O's own class, on his class's reading engine (the 9/29 site: the roster sign-in, his class sheet, 📍 Right Now
+   rows, spot-sync, Ava from kokoro/ with the device voice when a line has no recording, each student's own story order
+   and choice order, the passage screen and the story beside every question, the Teacher screen, the guest links).
+   THE REBUILD (11/20, the same way as SBAC Practice: Place Value): four parts, the approved drafts made into data by
+   the site's private build step (data/form_w.js … form_b.js, data/skills.js):
+     Step 1  WARM UP   form W  2 takes (try 1 → take 1, try 2 → take 2, then they alternate); a 💡 reminder on every
+                               question, open and read by itself; unlimited; 70% (12 of 16 points) opens the Review
+     Step 2  REVIEW    form R  2 takes, the same way; no reminders; unlimited; 70% opens Test A
+     Step 3  TEST A    form A  one try, then locked
+     Step 4  TEST B    form B  one try, opens once Test A is finished (any score)
+     A retake of a test needs the Teacher PIN: the SAME form again with a NEW session id; the sheet's form column says
+     "Test A — Retake" / "Test B — Retake". Tests are taken at school only (school-clock.js).
+   FEEDBACK AFTER EVERY QUESTION, IN EVERY PART: ✅ / ❌, the right choice marked, and the Why for the choice the student
+   picked (every choice in the drafts has one), read aloud by itself. A two-part question is checked as one.
+   Each question: 3 stories × their questions (passage 1 → 1–4, 2 → 5–7, 3 → 8–10), the real FIAB's map. Kinds:
+     type 'mc'   4 choices (question 1's choices are 1–3 lines from the story, " / " = a new line, read with a pause)
+     type 'ebsr' Part A + Part B on one screen, the real intro line above them; each part one point
+     hot: true  question 10: Part A's statements have no letters; Part B = 4 sentences to click INSIDE the re-shown
+                paragraphs (only those 4 can be clicked; the rest of the paragraphs is plain text)
+   The real test's look (the proctor, 11/20): only the cue words bold (**best**, **most likely**, **one**), question 3's
+   sentence on its own line, question 7's paragraph shown.
+   Game keys ilw-warmup (Warm Up) / ilr-review (Review) / ila-test (Test A) / ilb-test (Test B), storage prefix il2_,
+   session ids IL-…
    PIN: 9377 (Teacher override)
 ═══════════════════════════════════════════════════════ */
 
 /* ── CONFIG ─────────────────────────────────────────── */
-const REVIEW_OPEN   = true;   // false = students locked out; only Teacher Access works. Set true to open.
+// Each part opens on its own. false = students locked out of that part; Teacher Access still works. Set true to open.
 const SHARE_MODE    = !!window.SHARE_MODE;   // set by share.js — a visitor's link, never a student's
-/* The Teacher screen (see promptTeacherReview): the PIN holds in this tab; a Try-it link is ?share=…&teach=<form> */
-const TEACHER_KEY      = 'ilfiab_teacher';        // sessionStorage: '1' = the Teacher PIN was given in this tab
-const TEACHER_PICK_KEY = 'ilfiab_teacher_pick';   // sessionStorage: the last form picked
-const TEACH_FORMS      = ['A', 'B', 'C'];
+const WARM_UP_OPEN  = true;    // Step 1 · Warm Up — the reminders read themselves aloud
+const REVIEW_OPEN   = true;    // Step 2 · Review — no reminders
+const TEST_A_OPEN   = true;    // Step 3 · Test A — one try (a retake needs the Teacher PIN)
+const TEST_B_OPEN   = true;    // Step 4 · Test B — one try (a retake needs the Teacher PIN)
+// THE GATES (70% = PASS_PCT of the points; the best try counts):
+//   Warm Up, Review   as many times as they like
+//   Review   opens after a Warm Up with 70% or better; a student who already passed the Review keeps it open
+//   Test A   opens after a Review with 70% or better
+//   Test B   opens after Test A is finished (any score)
+// The Teacher PIN lets one student past a gate. ANY_ORDER true = no gates at all.
+const ANY_ORDER     = false;
+const PASS_PCT      = 70;
+const FORMS = ['W', 'R', 'A', 'B'];   // Warm Up · Review · Test A · Test B
+const isWarmUp = form => form === 'W';
+const isReview = form => form === 'R';
+const isTest   = form => form === 'A' || form === 'B';
+// The 💡 reminder is a Warm Up support only: open and read by itself there; none anywhere else
+const reminders = form => isWarmUp(form);
+const FORM_NAMES = { W: 'Warm Up', R: 'Review', A: 'Test A', B: 'Test B' };
+const testFlag = form => (form === 'A' ? TEST_A_OPEN : form === 'B' ? TEST_B_OPEN : false);
+function formOpen(form) {
+  return SHARE_MODE || (isWarmUp(form) ? WARM_UP_OPEN : isReview(form) ? REVIEW_OPEN : testFlag(form) && atSchoolNow());
+}
+const ANY_OPEN = WARM_UP_OPEN || REVIEW_OPEN || TEST_A_OPEN || TEST_B_OPEN;
+/* Sheet / dashboard game key — one per part */
+function gameKey(form) {
+  return { W: 'ilw-warmup', R: 'ilr-review', A: 'ila-test', B: 'ilb-test' }[form];
+}
+// The site's name on every printout and the tab (his SBAC title rule, 11/14)
+const SITE_TITLE = 'SBAC Practice: Make and Support Inferences (Literary)';
+/* The Teacher screen (see promptTeacherReview): the PIN holds in this tab; a Try-it link is ?share=…&teach=<part>.<take> */
+const TEACHER_KEY      = 'il2_teacher';        // sessionStorage: '1' = the Teacher PIN was given in this tab
+const TEACHER_PICK_KEY = 'il2_teacher_pick';   // sessionStorage: the last part and take picked
 const TEACH = (() => {
-  const f = new URLSearchParams(location.search).get('teach') || '';
-  return SHARE_MODE && TEACH_FORMS.includes(f) ? f : null;
+  const m = /^([WRAB])\.(\d+)$/.exec(new URLSearchParams(location.search).get('teach') || '');
+  return SHARE_MODE && m ? { form: m[1], version: Number(m[2]) } : null;
 })();
 function teacherUnlocked() { try { return sessionStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return false; } }
-function formLabel(form) { return 'Form ' + (form || '?'); }   // a form's name (the Teacher screen and its answer key)
 const INSTRUCT_SECS = 15;
 const PASSAGE_SECS  = 60;     // story screen lock — a 600-word story needs longer than a math item
 const READ_SECS     = 15;     // 3s longer than the math FIAB: these choices are whole sentences
 const NEXT_SECS     = 8;
-const STORAGE_KEY   = 'ilfiab_session_v1';
-const SCORES_KEY    = 'ilfiab_scores_v1';
-const ILFIAB_SESSION_ID_KEY = 'ilfiab_session_id_v1';
-const SESSION_ID = (() => {
-  let id = localStorage.getItem(ILFIAB_SESSION_ID_KEY);
-  if (!id) { id = 'IL-' + Math.random().toString(36).slice(2, 9).toUpperCase(); localStorage.setItem(ILFIAB_SESSION_ID_KEY, id); }
+const STORAGE_KEY   = 'il2_session_v1';
+const SCORES_KEY    = 'il2_scores_v1';
+const IL2_SESSION_ID_KEY = 'il2_session_id_v1';
+const newSessionId = () => 'IL-' + Math.random().toString(36).slice(2, 9).toUpperCase();
+let SESSION_ID = (() => {
+  let id = localStorage.getItem(IL2_SESSION_ID_KEY);
+  if (!id) { id = newSessionId(); localStorage.setItem(IL2_SESSION_ID_KEY, id); }
   return id;
 })();
 
+/* THE TAKES: FORM_W_V / FORM_R_V hold the Warm Up's and the Review's two takes (data/form_w.js, form_r.js); a test
+   has one (FORM_A, FORM_B). takesOf(form) = the list; setOf(form, version) = one take ({ passages, items }). */
+function takesOf(form) {
+  const v = window['FORM_' + form + '_V'];
+  return Array.isArray(v) && v.length ? v : (window['FORM_' + form] ? [window['FORM_' + form]] : []);
+}
+const versionCount = form => takesOf(form).length || 1;
+function setOf(form, version) { const t = takesOf(form); return t[version || 0] || t[0] || { passages: [], items: [] }; }
+
 /* A TRY SAVED BEFORE THE QUESTIONS OR STORIES CHANGED STARTS OVER (Marcos 11/18: "Yes, start over"). A save keeps its own
    copy of the questions, but the stories always come from the site, so an old try would show an old question beside a
-   new story (an old name in the question, a new name in the story). Each form's fingerprint is taken once, as the page
-   loads, and stamped on every save; checkResume drops a save with no stamp or a different one -- the same as the
-   teacher's Discard, so the student just picks the form again. Saved scores and the sheet's rows are not touched. */
-/* QUESTION 10, TAP A SENTENCE (Mr. O 11/18, "go with all recommended fixes"; the real FIAB's item 10 is a hot-text
-   two-part question: Part A a list of statements with no letters, Part B "click the sentence" inside the re-shown
-   paragraphs). The data keeps those paragraphs' sentences (partB.paras); every sentence is a choice, in story order.
-   Made once, before anything reads the forms (the fingerprint below, the bank). */
-Object.keys(window).filter(k => /^FORM_[A-Z]$/.test(k)).forEach(k => (window[k].items || []).forEach(it => {
-  if (it.hot && it.partB && Array.isArray(it.partB.paras) && !it.partB.choices) it.partB.choices = it.partB.paras.flat();
-}));
-function hotParaHTML(sentences) {
-  return (sentences || []).map(t =>
-    `<span class="ht-sent" data-answer="${esc(t)}" role="radio" aria-checked="false" tabindex="0">${esc(t)}</span>`).join(' ');
-}
-
-function formFingerprint(form) {
-  const d = window['FORM_' + form];
-  if (!d) return '';
+   new story. Each take's fingerprint is taken once, as the page loads, and stamped on every save; checkResume drops a
+   save with no stamp or a different one -- the same as the teacher's Discard, so the student just picks the part again.
+   A save from the old site (Forms A–C, before the rebuild) has no matching stamp, so it starts over too. */
+function formFingerprint(form, version) {
+  const d = setOf(form, version);
   const s = JSON.stringify([d.passages, d.items]);
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16);
 }
-const FORM_SIGS = Object.fromEntries(Object.keys(window).filter(k => /^FORM_[A-Z]$/.test(k))
-  .map(k => [k.slice(5), formFingerprint(k.slice(5))]));
+const FORM_SIGS = Object.fromEntries(FORMS.map(f => [f, takesOf(f).map((_, v) => formFingerprint(f, v))]));
+const sigOf = (form, version) => (FORM_SIGS[form] || [])[version || 0] || '';
 function saveIsCurrent(raw) {
-  try { const s = JSON.parse(raw); return !!(s && FORM_SIGS[s.currentForm] && s.dataSig === FORM_SIGS[s.currentForm]); }
-  catch (e) { return false; }
+  try {
+    const s = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return !!(s && FORMS.includes(s.currentForm) && sigOf(s.currentForm, s.version) && s.dataSig === sigOf(s.currentForm, s.version));
+  } catch (e) { return false; }
+}
+
+/* QUESTION 10, CLICK A SENTENCE (the proctor 11/20, A3: the real test re-shows a few paragraphs in a row and only 4 of their
+   sentences can be clicked). The data keeps those paragraphs as runs: a plain string, or [k] = clickable sentence k
+   (partB.choices[k]). Only the 4 are .ht-sent; the rest is plain text. */
+function hotParaHTML(runs, choices) {
+  return (runs || []).map(r => Array.isArray(r)
+    ? `<span class="ht-sent" data-answer="${esc(choices[r[0]])}" role="radio" aria-checked="false" tabindex="0">${esc(choices[r[0]])}</span>`
+    : `<span class="ht-plain">${esc(r)}</span>`).join(' ');
 }
 
 /* ── SHEET SUBMISSION ───────────────────────────────── */
@@ -87,6 +134,12 @@ function missEntry(m) {
   return `[${m.id}] (${m.skill || 'Unsorted'}) ${plainCue(m.q)}${picked}`;
 }
 
+/* What the sheet's "form" column says: Warm Up · Review · Test A · Test B, and "— Retake" on a test taken again with the
+   Teacher PIN */
+function sheetFormName() {
+  return FORM_NAMES[app.currentForm] + (app.isRetake && isTest(app.currentForm) ? ' — Retake' : '');
+}
+
 function submitScorePartial() {
   const pts = bankPoints(app.currentBank);
   const pct = pts ? Math.round((app.score / pts) * 100) : 0;
@@ -95,10 +148,11 @@ function submitScorePartial() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       action:    'submit',
-      game:      'ilfiab' + (app.currentForm || '?').toLowerCase() + '-review',
+      game:      gameKey(app.currentForm),
+      // the same id as the finished row, so the Apps Script overwrites this progress row instead of leaving a second one
       sessionId: SESSION_ID + '-' + (app.currentForm || 'x') + '-A' + (app.currentAttemptNum || 1),
       name:      app.studentName || 'Unknown',
-      form:      'Form ' + (app.currentForm || '?'),
+      form:      sheetFormName(),
       score:     app.score,
       total:     pts,
       percent:   pct,
@@ -126,10 +180,10 @@ function submitScoreFinal() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       action:    'submit',
-      game:      'ilfiab' + (app.currentForm || '?').toLowerCase() + '-review',
+      game:      gameKey(app.currentForm),
       sessionId: SESSION_ID + '-' + (app.currentForm || 'x') + '-A' + (app.currentAttemptNum || 1),
       name:      app.studentName || 'Unknown',
-      form:      'Form ' + (app.currentForm || '?'),
+      form:      sheetFormName(),
       attempt:   app.currentAttemptNum || 1,
       score:     app.score,
       total:     pts,
@@ -207,6 +261,7 @@ const GUEST_SLOTS = {
 /* ── STATE ──────────────────────────────────────────── */
 let loggedInName    = '';
 let unlockedForms   = new Set();
+let retakeFor       = '';      // the test ('A' or 'B') the Teacher PIN unlocked a retake of; cleared on sign-in and Sign Out
 let pinModalCallback = null;
 let activeSpeakBtn  = null;
 let reviewMode      = false;
@@ -221,8 +276,12 @@ let reviewAutoRun   = false;
    lowercase and bold, never CAPITALS): escaped like everything else, then **best** in the data is shown in bold. The read-
    aloud takes the words off the page, so the voice says "best" the same either way. plainCue() is the same text for the
    score sheet (no stars). */
-function cue(raw) { return esc(raw).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
+function cue(raw) { return esc(raw).replace(/\*\*([^*]+)\*\*/g, '<strong class="cue">$1</strong>'); }
 function plainCue(raw) { return String(raw == null ? '' : raw).replace(/\*\*([^*]+)\*\*/g, '$1'); }
+/* A choice as the screen shows it. Question 1's choices are 1–3 lines of the story joined by " / " (the drafts' way of
+   writing a new line): each line on its own line (the proctor, 11/20). The read-aloud takes the words off the page, so
+   the voice never says "slash": each line ends with its own stop, and the voice pauses there. */
+function choiceHTML(raw) { return String(raw == null ? '' : raw).split(' / ').map(esc).join('<br>'); }
 
 function esc(raw) {
   if (raw == null) return '';
@@ -241,11 +300,14 @@ function spoken(raw) {
     .replace(/\s*[—–]\s*/g, ', ')
     // "Part A — Being confident…": the dash is not a word, so it never reaches here, and Ava said "Part A Being" as
     // "part a being" (11/16, Whisper twice); a comma keeps the letter a letter
-    .replace(/\b(Part [AB]) (?!asks\b|and\b)(?=[A-Za-z])/g, '$1, ')   // not "Part A asks…" / "Part A and Part B"
+    .replace(/\b(Part [AB]) (?!asks\b|and\b|is\b|answer\b)(?=[A-Za-z])/g, '$1, ')   // not "Part A asks…" / "Part A and Part B" / the Whys' "Part B is your Detail" · "your Part A answer"
     .replace(/ {2,}/g, ', ')
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+/* "12 of 16" — a score the way the start screen says it */
+function score70(score, total) { return `${score} of ${total}`; }
 
 /* ── LETTER GRADE ───────────────────────────────────── */
 function letterGrade(pct) {
@@ -418,41 +480,106 @@ function lockControl(el, locked) {
 /* ── ATTEMPT TRACKING ───────────────────────────────── */
 function getFormAttempts(name) {
   const scores = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
-  const counts = { A: 0, B: 0, C: 0 };
+  const counts = { W: 0, R: 0, A: 0, B: 0 };
   scores.filter(s => s.name === name && s.done).forEach(s => {
     if (counts[s.form] !== undefined) counts[s.form]++;
   });
   return counts;
 }
 
-function allFormsCompletedOnce(name) {
+/* Each test is one try. Once Test A (or B) is finished its button reads "Finished"; a retake needs the Teacher PIN
+   every time. The Warm Up and the Review have no limit. */
+function testDone(name, form) {
+  return isTest(form) && (getFormAttempts(name)[form] || 0) > 0;
+}
+
+/* ── THE GATES (see PASS_PCT) ── */
+/* This student's best finished try at a part, or null */
+function bestScore(name, form) {
+  const scores = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
+  return scores.filter(s => s.name === name && s.form === form && s.done && s.total > 0)
+    .reduce((best, s) => (!best || s.score / s.total > best.score / best.total ? s : best), null);
+}
+function passed(name, form) {
+  const best = bestScore(name, form);
+  return !!best && best.score / best.total * 100 >= PASS_PCT;
+}
+/* The points a part is worth (a two-part question = 2) and how many it takes: 70% of 16 = 11.2 → 12, rounded up */
+const pointsOf = form => bankPoints(setOf(form, 0).items);
+function needFor(form) {
+  return Math.ceil(PASS_PCT / 100 * pointsOf(form));
+}
+/* Why the Review is not open for this student yet ('' = it is open). A student who already passed the Review keeps it. */
+function reviewWait(name) {
+  if (ANY_ORDER || SHARE_MODE || passed(name, 'R')) return '';
   const a = getFormAttempts(name);
-  return a.A >= 1 && a.B >= 1 && a.C >= 1;
+  if (!a.W) return 'Finish the Warm Up first';
+  if (!passed(name, 'W')) return `Get ${needFor('W')} of ${pointsOf('W')} on the Warm Up first`;
+  return '';
+}
+/* Why Test A is not open for this student yet ('' = it is open): 70% on the Review (best try counts) */
+function testAWait(name) {
+  if (ANY_ORDER || SHARE_MODE) return '';
+  const a = getFormAttempts(name);
+  if (a.R === 0) return 'Finish the Review first';
+  if (!passed(name, 'R')) return `Get ${needFor('R')} of ${pointsOf('R')} on the Review first`;
+  return '';
+}
+/* Why Test B is not open for this student yet ('' = it is open): Test A finished, any score */
+function testBWait(name) {
+  if (ANY_ORDER || SHARE_MODE) return '';
+  return getFormAttempts(name).A === 0 ? 'Finish Test A first' : '';
+}
+function waitFor(form, name) {
+  return form === 'R' ? reviewWait(name) : form === 'A' ? testAWait(name) : form === 'B' ? testBWait(name) : '';
+}
+
+/* A part that is not open shows a gray "Not open yet" (or "At school only") button. waiting = open but not earned yet:
+   looks locked, still tappable so it can say why (the Teacher PIN lets the student past). done = a finished test:
+   looks locked, still tappable so the teacher can give a retake. */
+function setFormButton(form, label, sub, waiting, done) {
+  const btn = document.getElementById('btn-form-' + form);
+  if (!btn) return;
+  const open = formOpen(form);
+  btn.disabled = !open;
+  btn.classList.toggle('locked', !open || !!waiting || !!done);
+  const bare = label.replace(/^\S+\s/, '');
+  btn.innerHTML = !open
+    ? `🔒 ${esc(bare)}<span class="form-btn-sub">${schoolOnly(form) ? 'At school only' : 'Not open yet'}</span>`
+    : waiting ? `🔒 ${esc(bare)}<span class="form-btn-sub">${esc(waiting)}</span>`
+      : done ? `🔒 ${esc(bare)}<span class="form-btn-sub">${esc(done)}</span>`
+        : `${esc(label)}<span class="form-btn-sub">${esc(sub)}</span>`;
+}
+
+/* The numbers the start screen and the directions say come from the data: <span data-points="W"></span> ·
+   <span data-need="R"></span> */
+function fillCounts() {
+  document.querySelectorAll('[data-points]').forEach(el => { el.textContent = String(pointsOf(el.dataset.points)); });
+  document.querySelectorAll('[data-need]').forEach(el => { el.textContent = String(needFor(el.dataset.need)); });
 }
 
 function applyFormLocks(name) {
-  const attempts = getFormAttempts(name);
-  const allDone1 = allFormsCompletedOnce(name);
-
-  ['A', 'B', 'C'].forEach(form => {
-    const btn = document.getElementById(`btn-form-${form}`);
-    if (!btn) return;
-    const done = attempts[form];
-    const sub  = btn.querySelector('.form-btn-sub');
-
-    if (done === 0) {
-      btn.classList.remove('locked');
-      sub.textContent = '3 stories · 10 questions';
-    } else if (done === 1 && !allDone1) {
-      btn.classList.add('locked');
-      sub.textContent = '✅ Done · finish other forms to retry';
-    } else if (done === 1 && allDone1) {
-      btn.classList.remove('locked');
-      sub.textContent = '🔁 Attempt 2 available';
-    } else {
-      btn.classList.add('locked');
-      sub.textContent = '🔒 2/2 attempts used';
-    }
+  // Warm Up: no limit. After a try the button shows the best score and what opens the Review.
+  const bestW = bestScore(name, 'W');
+  setFormButton('W', '🔥 Warm Up',
+    !bestW ? '3 stories · 10 questions · 💡 reminders read to you'
+    : passed(name, 'W') ? `✅ Best: ${bestW.score} of ${bestW.total} · do it again any time`
+    : `🔁 Best: ${bestW.score} of ${bestW.total} · get ${needFor('W')} to open the Review`, '');
+  // Review: waits for 70% on the Warm Up; no limit. After a try the button shows the best score and what opens Test A.
+  const bestR = bestScore(name, 'R');
+  setFormButton('R', '📘 Review',
+    !bestR ? '3 stories · 10 questions'
+    : passed(name, 'R') ? `✅ Best: ${bestR.score} of ${bestR.total} · review again any time`
+    : `🔁 Best: ${bestR.score} of ${bestR.total} · get ${needFor('R')} to open Test A`,
+    reviewWait(name));
+  // The tests: one try each; a finished one waits for the Teacher PIN (then reads "Retake")
+  ['A', 'B'].forEach(form => {
+    const done = testDone(name, form);
+    const again = done && retakeFor === form;
+    setFormButton(form, again ? `🔁 Retake ${FORM_NAMES[form]}` : `📝 ${FORM_NAMES[form]}`,
+      again ? 'Unlocked by your teacher · 3 stories · 10 questions · one try' : '3 stories · 10 questions · one try',
+      done ? '' : waitFor(form, name),
+      done && !again ? '✅ Finished · a retake needs your teacher' : '');
   });
 }
 
@@ -467,6 +594,11 @@ function speakParagraph(btn) {
   const host = btn.closest('.story-para') || btn.closest('.excerpt-para');
   if (!host) return;
   speakSpans(btn, host.querySelector('.para-text'), READ_RATE);
+}
+/* the italic intro note of passage 3 has its own 🔊 */
+function speakNote(btn) {
+  const host = btn.closest('.story-note');
+  if (host) speakSpans(btn, host.querySelector('.para-text'), READ_RATE);
 }
 
 /* ── READ-ALOUD INTRO SPEAKS ITSELF ─────────────────
@@ -662,7 +794,8 @@ function footnoteMarks(passage) {
   const marks = [];   // [paragraph index, word, number]
   (passage.footnotes || []).forEach((f, k) => {
     const re = new RegExp('(^|\\s)(' + String(f.word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?=[^\\sA-Za-z]*(\\s|$))', 'i');
-    const at = passage.paragraphs.findIndex(t => re.test(t));
+    // the paragraph the draft put the mark in (f.at); without one, the first paragraph that has the word
+    const at = Number.isInteger(f.at) && re.test(passage.paragraphs[f.at] || '') ? f.at : passage.paragraphs.findIndex(t => re.test(t));
     if (at >= 0) marks.push([at, re, k + 1]);
   });
   return marks;
@@ -684,9 +817,17 @@ function storyParagraphsHTML(passage) {
   }).join('');
 }
 
+/* Passage 3 (the real test's pourquoi tale): an italic genre line under the title, then an italic intro note */
+function storySubtitleHTML(passage) {
+  return passage.subtitle ? `<p class="story-subtitle"><em>${esc(passage.subtitle)}</em></p>` : '';
+}
 function storyNoteHTML(passage) {
   if (!passage.note) return '';
-  return `<p class="story-note"><em>${esc(passage.note)}</em></p>`;
+  return `<p class="story-note"><button class="speak-btn para-speak-btn" onclick="speakNote(this)" title="Read the note aloud">🔊</button><em class="para-text">${esc(passage.note)}</em></p>`;
+}
+/* "Written for this practice test." under every story: the honest credit line (the proctor, 11/20) */
+function storyCreditHTML(passage) {
+  return passage.credit ? `<p class="story-credit"><em>${esc(passage.credit)}</em></p>` : '';
 }
 
 function storyFootnotesHTML(passage) {
@@ -707,9 +848,11 @@ function renderStoryPanel(passage) {
       <span>📖 ${esc(passage.title)}</span>
     </div>
     <div class="story-scroll">
+      ${storySubtitleHTML(passage)}
       ${storyNoteHTML(passage)}
       ${storyParagraphsHTML(passage)}
       ${storyFootnotesHTML(passage)}
+      ${storyCreditHTML(passage)}
     </div>`;
   document.body.classList.add('story-active');
 }
@@ -746,12 +889,14 @@ function logEvent(kind, extra) {
    A big colored label pinned to the top of the test screens naming
    the form or part this student is on, so Mr. O can read it from
    across the room (Marcos 10/20). show() calls syncFormLabel(). */
-const FORM_LABEL_COLORS = { A: 'blue', B: 'purple', C: 'green' };
+const PART_LABEL = { W: ['🔥', 'Step 1 · Warm Up', 'orange'], R: ['📘', 'Step 2 · Review', 'blue'], A: ['📝', 'Step 3 · Test A', 'purple'], B: ['📝', 'Step 4 · Test B', 'green'] };
+const retakeTag = form => (app.isRetake && isTest(form) ? ' — Retake' : '');
+function partLabel(form) { const p = PART_LABEL[form]; return p ? `${p[0]} ${p[1]}${retakeTag(form)}` : ''; }
 function syncFormLabel(screenId) {
   if (!window.FormLabel) return;
   const f = app.currentForm;
-  if (!f || !['passage-screen', 'quiz-screen', 'end-screen'].includes(screenId)) return FormLabel.hide();
-  FormLabel.show('📖 Form ' + f, FORM_LABEL_COLORS[f] || 'slate');
+  if (!f || !PART_LABEL[f] || !['passage-screen', 'quiz-screen', 'end-screen'].includes(screenId)) return FormLabel.hide();
+  FormLabel.show(partLabel(f), PART_LABEL[f][2]);
 }
 
 const app = {
@@ -767,6 +912,8 @@ const app = {
   streak:            0,
   missedQuestions:   [],
   currentAttemptNum: 1,
+  version:           0,       // the take (0 = take 1) of the Warm Up / Review being answered
+  isRetake:          false,   // a test taken again with the Teacher PIN
   selectedAnswer:    null,
   ebsrSelections:    null,
   questionLocked:    false,
@@ -798,7 +945,7 @@ const app = {
 
   /* ── READ ALOUD INTRO ── */
   showReadAloudIntro() {
-    if (!REVIEW_OPEN && !SHARE_MODE) return;
+    if (!ANY_OPEN && !SHARE_MODE) return;
     document.getElementById('welcome-panel').classList.add('hidden');
     this.show('readaloud-screen');
     introTimer = setTimeout(speakReadAloudIntro, 150);   // announces itself (show() just cancelled any speech; leaving first cancels this)
@@ -854,6 +1001,7 @@ const app = {
     const loginCard = document.getElementById('login-step-card');
     if (loginCard) loginCard.classList.add('hidden');
     document.getElementById('form-select-section').classList.remove('hidden');
+    retakeFor = '';
     applyFormLocks(this.studentName);
     this.checkResume();
   },
@@ -915,6 +1063,7 @@ const app = {
       const loginCard = document.getElementById('login-step-card');
       if (loginCard) loginCard.classList.add('hidden');
       document.getElementById('form-select-section').classList.remove('hidden');
+      retakeFor = '';           // a PIN unlock never carries over to the next student
       applyFormLocks(displayName);
       this.checkResume();
     }
@@ -922,34 +1071,44 @@ const app = {
 
   /* ── ATTEMPT START ── */
   attemptStart(form) {
-    if (!this.studentName) return;
-    const attempts = getFormAttempts(this.studentName);
-    const done     = attempts[form];
-    const allDone1 = allFormsCompletedOnce(this.studentName);
-    const name1    = getFirstName(this.studentName);
-
-    if (done === 0) {
-      this.startSession(form);
-    } else if (done === 1 && !allDone1) {
-      alert(`⚠️ ${name1}, you need to finish all three forms before you can retry Form ${form}. Complete the remaining forms first!`);
-    } else if (done === 1 && allDone1) {
-      this.startSession(form);
-    } else if (done >= 2 && !unlockedForms.has(form)) {
-      this.showPinModal(
-        `🔓 Unlock Form ${form}`,
-        `${name1} has already used both attempts for Form ${form}. Enter Teacher PIN to allow an extra retry.`,
-        () => { unlockedForms.add(form); this.startSession(form); }
-      );
-    } else {
-      this.startSession(form);
+    if (!this.studentName || !FORMS.includes(form) || !formOpen(form)) return;
+    // A test is one try — a finished one needs the Teacher PIN; the PIN unlocks ONE retake (the button then reads
+    // "🔁 Retake …" and the student taps it to start: the same form, a new session id, "— Retake" on the sheet)
+    if (isTest(form) && testDone(this.studentName, form)) {
+      if (retakeFor === form) { retakeFor = ''; this.startSession(form, { retake: true }); return; }
+      this.requestRetake(form);
+      return;
     }
+    // The gates: the Review waits for 70% on the Warm Up; Test A waits for 70% on the Review; Test B waits for a
+    // finished Test A. The Teacher PIN lets this one student past.
+    const why = waitFor(form, this.studentName);
+    if (why) {
+      this.showPinModal(
+        '📘 Not Yet',
+        `${getFirstName(this.studentName)}: ${why.charAt(0).toLowerCase() + why.slice(1)}. ` +
+        `Teachers: enter your PIN to let this student start ${form === 'R' ? 'the Review' : FORM_NAMES[form]} now.`,
+        () => this.startSession(form)
+      );
+      return;
+    }
+    this.startSession(form);
+  },
+
+  /* ── RETAKE (Teacher PIN) ── */
+  requestRetake(form) {
+    if (!this.studentName || !isTest(form)) return;
+    this.showPinModal(
+      '🔑 Allow a Retake',
+      `${getFirstName(this.studentName)} has finished ${FORM_NAMES[form]}. Enter Teacher PIN to let ${getFirstName(this.studentName)} take it again.`,
+      () => { retakeFor = form; applyFormLocks(this.studentName); }
+    );
   },
 
   /* ── TEACHER SCREEN (Marcos 11/8: "update the sbac reviews" — the Teacher screen of 10/28) ──
-     Teacher Access → the Teacher PIN in the page → pick a form → 👀 Try it as a student or ✅ Answer key.
-     The PIN holds in this tab until ✕ Exit teacher. Nothing on the Teacher screen is saved or sent, and a
-     student's saved place on this computer is never touched (the old Teacher Access erased it). No Slide Mode:
-     a review has no lesson to put on the board, only scored questions (Marcos 10/30: Slide Mode is the teaching only). */
+     Teacher Access → the Teacher PIN in the page → pick a part (and a take for the Warm Up and the Review) →
+     👀 Try it as a student or ✅ Answer key. The PIN holds in this tab until ✕ Exit teacher. Nothing on the Teacher
+     screen is saved or sent, and a student's saved place on this computer is never touched. No Slide Mode: a review
+     has no lesson to put on the board, only scored questions (Marcos 10/30: Slide Mode is the teaching only). */
   promptTeacherReview() {
     if (teacherUnlocked()) { this.openTeacher(); return; }
     this.showPinModal('🧑‍🏫 Teacher', 'Enter the Teacher PIN.', () => {
@@ -960,8 +1119,10 @@ const app = {
 
   _teacherPick() {
     let p = null;
-    try { p = sessionStorage.getItem(TEACHER_PICK_KEY); } catch (e) {}
-    return TEACH_FORMS.includes(p) ? p : TEACH_FORMS[0];
+    try { p = JSON.parse(sessionStorage.getItem(TEACHER_PICK_KEY) || 'null'); } catch (e) {}
+    const form = p && FORMS.includes(p.form) ? p.form : 'W';   // the Warm Up first
+    const version = p && p.version >= 1 && p.version <= versionCount(form) ? p.version : 1;
+    return { form, version };
   },
 
   openTeacher() {
@@ -970,54 +1131,74 @@ const app = {
     this.show('teacher-screen');
   },
 
-  teacherPick(form) { this._renderTeacher(form); },
-
-  _renderTeacher(form) {
-    try { sessionStorage.setItem(TEACHER_PICK_KEY, form); } catch (e) {}
-    document.getElementById('t-forms').innerHTML = TEACH_FORMS.map(f =>
-      `<button type="button" class="t-pick${f === form ? ' on' : ''}" aria-pressed="${f === form}" data-id="${f}" onclick="app.teacherPick('${f}')">${formLabel(f)}</button>`).join('');
-    const data = window['FORM_' + form];
-    document.getElementById('t-picked').textContent = `${formLabel(form)} · ${data.passages.length} stories · ${data.items.length} questions`;
+  /* A part, a take: one row of buttons each; the picked one is filled in. A new part keeps the take when it has one
+     that high (a test has one). */
+  teacherPick(change) {
+    const t = Object.assign(this._teacherPick(), change);
+    if (!(t.version >= 1 && t.version <= versionCount(t.form))) t.version = 1;
+    this._renderTeacher(t);
   },
 
-  /* 👀 Try it as a student: the guest view (share.js — nothing reaches the sheet, its own storage), started on this form */
+  _renderTeacher(t) {
+    try { sessionStorage.setItem(TEACHER_PICK_KEY, JSON.stringify(t)); } catch (e) {}
+    const btn = (on, label, change, id) =>
+      `<button type="button" class="t-pick${on ? ' on' : ''}" data-id="${id}" aria-pressed="${on}" onclick='app.teacherPick(${JSON.stringify(change)})'>${label}</button>`;
+    document.getElementById('t-forms').innerHTML = FORMS
+      .map(f => btn(f === t.form, `${formOpen(f) ? '' : '🔒 '}${FORM_NAMES[f]}`, { form: f }, f)).join('');
+    const count = versionCount(t.form);
+    document.getElementById('t-version-row').classList.toggle('hidden', count < 2);
+    document.getElementById('t-versions').innerHTML = Array.from({ length: count }, (_, i) => i + 1)
+      .map(v => btn(v === t.version, `Take ${v}`, { version: v }, v)).join('');
+    const data = setOf(t.form, t.version - 1);
+    document.getElementById('t-picked').textContent =
+      `${this._teachLabel(t.form, t.version)} · ${data.passages.length} stories · ${data.items.length} questions · ${formOpen(t.form) ? 'open to students' : '🔒 closed to students'}`;
+  },
+
+  _teachLabel(form, version) {
+    return `${FORM_NAMES[form]}${versionCount(form) > 1 ? ' · Take ' + version : ''}`;
+  },
+
+  /* 👀 Try it as a student: the guest view (share.js — nothing reaches the sheet, its own storage), started on this part
+     and take */
   teacherTry() {
-    location.href = `${location.pathname}${window.SHARE_LINK}&teach=${this._teacherPick()}`;
+    const t = this._teacherPick();
+    location.href = `${location.pathname}${window.SHARE_LINK}&teach=${t.form}.${t.version}`;
   },
 
-  /* ✅ Answer key: each story's title, then its questions in the form's own order (a student gets them mixed inside
-     the story), the right answer marked ✅ — Part A and Part B, every one of a choose-two, the sentences to click —
-     and why */
+  /* ✅ Answer key: each story's title, then its questions in the data's order (a student gets the stories in their own
+     order and the choices mixed), the right answer marked ✅ — Part A and Part B, the sentence to click — and the Why
+     of EVERY choice: the right one's and what each wrong one hears */
   teacherKey() {
-    const form = this._teacherPick();
-    const data = window['FORM_' + form];
+    const t = this._teacherPick();
+    const data = setOf(t.form, t.version - 1);
     const n = data.items.length;
     let k = 0;
-    document.getElementById('key-title').textContent = `✅ Answer key · ${formLabel(form)}`;
+    const label = this._teachLabel(t.form, t.version);
+    document.getElementById('key-title').textContent = `✅ Answer key · ${label}`;
     document.getElementById('key-body').innerHTML =
-      `<div class="key-print-head"><h1>SBAC Practice: Inferences Answer Key — ${formLabel(form)}</h1>` +
-      `<p>${data.passages.length} stories · ${n} questions · the right answer is marked ✅</p></div>` +
+      `<div class="key-print-head"><h1>${esc(SITE_TITLE)} · Answer Key — ${esc(label)}</h1>` +
+      `<p>Smarter Balanced FIAB Practice · RL.4.1 · Mr. O's 4th Grade · ${data.passages.length} stories · ${n} questions · ${bankPoints(data.items)} points · the right answer is marked ✅</p></div>` +
       data.passages.map((P, p) => `<h2 class="key-story">📖 Story ${p + 1} of ${data.passages.length}: ${esc(P.title)}</h2>` +
         data.items.filter(q => q.p === p).map(q =>
-          `<div class="key-q"><p class="key-where">${q.id} · Question ${++k} of ${n}</p>${this._keyItemHTML(q)}</div>`).join('')).join('');
+          `<div class="key-q"><p class="key-where">Question ${++k} of ${n} · ${q.id}</p>${this._keyItemHTML(q)}</div>`).join('')).join('');
     this.show('key-screen');
   },
 
   _keyItemHTML(q) {
-    const why = t => t ? `<div class="key-why"><strong>Why:</strong> ${esc(t)}</div>` : '';
-    const list = (choices, right) => `<ul class="key-choices">${choices.map(c =>
-      `<li class="${right.includes(c) ? 'key-right' : ''}">${esc(c)}${right.includes(c) ? ' ✅' : ''}</li>`).join('')}</ul>`;
+    // every choice with its Why: the right one ✅ and why it is right; a wrong one and what the student hears
+    const list = (part, letters) => `<ul class="key-choices">${part.choices.map((c, i) =>
+      `<li class="${c === part.answer ? 'key-right' : ''}">${letters ? `<strong class="key-letter">${'ABCD'[i]}.</strong> ` : ''}${choiceHTML(c)}${c === part.answer ? ' ✅' : ''}` +
+      `${part.why && part.why[c] ? `<div class="key-why"><strong>Why:</strong> ${esc(part.why[c])}</div>` : ''}</li>`).join('')}</ul>`;
+    const hint = q.hint ? `<p class="key-note">💡 Reminder: ${esc(q.hint)}</p>` : '';
     if (q.type === 'ebsr') {
-      return `<p class="key-ask">${cue(q.partA.q)}</p>${list(q.partA.choices, [q.partA.answer])}${why(q.partA.explanation)}` +
-        `<p class="key-ask">${cue(q.partB.q)}</p>${list(q.partB.choices, [q.partB.answer])}${why(q.partB.explanation)}`;
+      const lead = d => (d.lead ? `<p class="key-ask">${esc(d.lead)}</p>` : '') + (d.quote ? `<blockquote class="key-excerpt"><p>${esc(d.quote)}</p></blockquote>` : '');
+      const excerpt = q.hot ? `<blockquote class="key-excerpt">${q.partB.excerpt.map(r => `<p>${hotParaHTML(r, q.partB.choices)}</p>`).join('')}</blockquote>` : '';
+      return `<p class="key-note">${esc(q.intro)}</p>` +
+        `<p class="key-part">Part A</p>${lead(q.partA)}<p class="key-ask">${cue(q.partA.q)}</p>${hint}${list(q.partA, !q.hot)}` +
+        `<p class="key-part">Part B</p><p class="key-ask">${cue(q.partB.q)}</p>${excerpt}${list(q.partB, !q.hot)}`;
     }
-    if (q.type === 'cr') {   // the written answer: the teacher grades it — the tip the student sees, a strong answer, the checklist
-      return `<p class="key-ask">${cue(q.q)}</p><p class="key-note">${esc(q.guidance)}</p>` +
-        `<div class="key-why"><strong>A strong answer:</strong> ${esc(q.model)}</div>` +
-        (q.checklist ? `<ul class="key-check">${q.checklist.map(c => `<li>☐ ${esc(c)}</li>`).join('')}</ul>` : '');
-    }
-    const excerpt = q.excerpt ? `<blockquote class="key-excerpt">${q.excerpt.map(t => `<p>${esc(t)}</p>`).join('')}</blockquote>` : '';
-    return `<p class="key-ask">${cue(q.q)}</p>${excerpt}${list(q.choices, q.answers || [q.answer])}${why(q.explanation)}`;
+    const box = q.box ? `<blockquote class="key-excerpt"><p>${esc(q.box)}</p></blockquote>` : '';
+    return `${q.lead ? `<p class="key-ask">${esc(q.lead)}</p>` : ''}${box}<p class="key-ask">${cue(q.q)}</p>${hint}${list(q, true)}`;
   },
 
   printKey() {
@@ -1046,13 +1227,14 @@ const app = {
     document.body.classList.add('teach-on');
     document.getElementById('welcome-panel').classList.add('hidden');
     document.getElementById('student-login-panel').classList.add('hidden');
-    document.getElementById('teach-what').textContent = `${formLabel(TEACH)} · SBAC Practice: Inferences`;
+    document.getElementById('teach-what').textContent = `${this._teachLabel(TEACH.form, TEACH.version)} · ${SITE_TITLE}`;
     document.getElementById('teach-ready').classList.remove('hidden');
   },
 
   teachStart() {
     document.getElementById('teach-ready').classList.add('hidden');
-    this.startSession(TEACH);
+    this._teachVersion = TEACH.version;
+    this.startSession(TEACH.form);
   },
 
   /* ⏩ Skip the wait: opens what a student is waiting on right now — the story screen's lock, the read lock on the
@@ -1166,17 +1348,19 @@ const app = {
     setTimeout(() => this.confirmAnswer(), 600);
   },
 
-  /* ── START SESSION ── */
-  startSession(form) {
+  /* ── START SESSION ── opts.retake = a test taken again with the Teacher PIN: the same form, a new session id */
+  startSession(form, opts = {}) {
+    if (!FORMS.includes(form)) return;
     this.events = []; this.startedAt = new Date().toISOString();
     this.finishedAt = '';
-    // Confetti from a previous perfect score keeps animating unless it is
-    // stopped here. Home and Try Again both stop it, but "Review Another
-    // Form" and a resume do not go through either, so a 0% end screen can
-    // end up under someone else's confetti.
+    // Confetti from a previous perfect score keeps animating unless it is stopped here (a resume and "Back to My
+    // Menu" do not go through Home or Try Again).
     stopConfetti();
     localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(ILFIAB_SESSION_ID_KEY);
+    this.isRetake = !!opts.retake && isTest(form);
+    // a retake gets a new session id: the first try's rows on the sheet keep theirs, the retake's never land on them
+    if (this.isRetake) SESSION_ID = newSessionId();
+    localStorage.setItem(IL2_SESSION_ID_KEY, SESSION_ID);
     tabSwitchCount = 0;
     const warnBanner = document.getElementById('tab-warning-banner');
     if (warnBanner) warnBanner.classList.add('hidden');
@@ -1188,30 +1372,35 @@ const app = {
     this.questionLocked = false;   // a finished form leaves it set
     this.shownPassage  = -1;
     this.timerSeconds  = 0;
-    // Fixed up front so the progress row and the final row share one
-    // sessionId — the Apps Script then overwrites the progress row
-    // instead of leaving it behind as a second row.
-    this.currentAttemptNum = reviewMode ? 1 :
-      JSON.parse(localStorage.getItem(SCORES_KEY) || '[]')
-        .filter(s => s.name === this.studentName && s.form === form && s.done).length + 1;
+    const triesDone = (reviewMode || SHARE_MODE) ? 0 : (getFormAttempts(this.studentName)[form] || 0);
+    // Fixed up front so the progress row and the final row share one sessionId
+    this.currentAttemptNum = reviewMode ? 1 : triesDone + 1;
 
-    const formData = window['FORM_' + form];
+    // NEW STORIES ON A RETRY (Marcos 10/16: "I don't want kids passing just because they remember the answers"): the
+    // Warm Up and the Review have two takes (different stories, the same kinds of question at the same spots): try 1 →
+    // take 1, try 2 → take 2, then they alternate. "Try" = this student's finished tries (they follow the student,
+    // spot-sync.js). The take rides in the start event (v) and the save. The tests have one.
+    const count = versionCount(form);
+    this.version = count > 1 ? triesDone % count : 0;
+    if (this._teachVersion) { this.version = Math.min(this._teachVersion, count) - 1; this._teachVersion = null; }   // 👀 Try it
+    const formData = setOf(form, this.version);
     this.currentPassages = formData.passages;
 
     // Each student's own order (asked 11/18: "rotate the order of the passages, keep the order for each set of
     // passage questions, but rotate the answer choices per question"): the stories rotate (1-2-3, 2-3-1 or
-    // 3-1-2), each story's questions stay in the real test's order, and every question's choices are mixed.
-    // Items never leave their own story, so the story panel never flips between stories. The whole bank is
-    // saved with the student's place (and spot-sync copies it to the sheet), so a resume, on any computer,
-    // brings back the same order. Teacher Review Mode keeps the book order.
+    // 3-1-2), each story's questions stay in the real test's order, and every question's choices are mixed — but
+    // question 10's sentences to click stay where the story has them. Items never leave their own story, so the
+    // story panel never flips between stories. The whole bank is saved with the student's place (and spot-sync
+    // copies it to the sheet), so a resume, on any computer, brings back the same order.
+    const mix = list => { const out = [...list]; shuffle(out); return out; };
     const shuffleChoices = q => {
       if (q.type === 'ebsr') {
         return { ...q,
-          partA: { ...q.partA, choices: [...q.partA.choices].sort(() => Math.random() - 0.5) },
-          partB: q.hot ? { ...q.partB, choices: [...q.partB.choices] }   // tap-a-sentence: the story's order
-            : { ...q.partB, choices: [...q.partB.choices].sort(() => Math.random() - 0.5) } };
+          partA: { ...q.partA, choices: mix(q.partA.choices) },
+          partB: q.hot ? { ...q.partB, choices: [...q.partB.choices] }   // click a sentence: the story's order
+            : { ...q.partB, choices: mix(q.partB.choices) } };
       }
-      return { ...q, choices: [...q.choices].sort(() => Math.random() - 0.5) };
+      return { ...q, choices: mix(q.choices) };
     };
 
     const nP = this.currentPassages.length;
@@ -1232,7 +1421,7 @@ const app = {
         : '🔍 Teacher Review Mode — tap Next to advance';
     }
 
-    logEvent('start');
+    logEvent('start', Object.assign({ v: this.version + 1 }, this.isRetake ? { retake: true } : {}));
     this.startTimer();
     this._enterQuestion();
   },
@@ -1268,11 +1457,12 @@ const app = {
     document.getElementById('passage-body').innerHTML = `
       <div class="passage-title-card">
         <h2 class="passage-title">${esc(passage.title)}</h2>
-        <p class="passage-source">${esc(passage.source)}${passage.genre ? ' · ' + esc(passage.genre) : ''}</p>
+        ${storySubtitleHTML(passage)}
       </div>
       ${storyNoteHTML(passage)}
       <div class="passage-text">${storyParagraphsHTML(passage)}</div>
-      ${storyFootnotesHTML(passage)}`;
+      ${storyFootnotesHTML(passage)}
+      ${storyCreditHTML(passage)}`;
 
     this.startPassageTimer();
   },
@@ -1337,8 +1527,9 @@ const app = {
       if (this.studentName && data.studentName === this.studentName) {
         rc.classList.remove('hidden');
         document.getElementById('resume-detail').textContent =
-          `Form ${data.currentForm} — Q${data.currentIndex + 1} of ${data.currentBank.length}`;
+          `${FORM_NAMES[data.currentForm]}${data.retake ? ' (Retake)' : ''} — Q${Math.min(data.currentIndex + 1, data.currentBank.length)} of ${data.currentBank.length}`;
         if (formSelect) formSelect.classList.add('hidden');
+        markSchoolResume();   // a test outside the school day: Resume shut
       } else {
         rc.classList.add('hidden');
         if (formSelect && this.studentName) formSelect.classList.remove('hidden');
@@ -1351,15 +1542,17 @@ const app = {
 
   resumeSession() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (!saved) return;
+    if (!saved || !saveIsCurrent(saved)) return;
+    if (schoolOnly(saved.currentForm)) { markSchoolResume(); return; }   // a test started at school is finished at school
     this.studentName    = saved.studentName;
     this.currentForm    = saved.currentForm;
+    this.version        = saved.version || 0;           // the saved questions are already that take's
+    this.isRetake       = !!saved.retake && isTest(saved.currentForm);
     this.currentBank    = saved.currentBank;
-    this.currentPassages = window['FORM_' + saved.currentForm].passages;
+    this.currentPassages = setOf(saved.currentForm, this.version).passages;
     this.currentIndex   = saved.currentIndex;
     this.questionLocked = false;
-    // Re-show the story screen on resume — a student coming back
-    // cold needs the story again, and the gate makes that free.
+    // Re-show the story screen on resume — a student coming back cold needs the story again, and the gate makes that free.
     this.shownPassage   = -1;
     this.score          = saved.score;
     this.streak         = saved.streak || 0;
@@ -1368,6 +1561,7 @@ const app = {
     this.currentAttemptNum = saved.currentAttemptNum || 1;
     this.events = saved.events || [];
     this.startedAt = saved.startedAt || new Date().toISOString();
+    if (saved.sessionId) { SESSION_ID = saved.sessionId; localStorage.setItem(IL2_SESSION_ID_KEY, SESSION_ID); }   // the same try's rows
     logEvent('resume');
     this.startTimer();
     this._enterQuestion();
@@ -1387,7 +1581,10 @@ const app = {
       currentAttemptNum: this.currentAttemptNum,
       events: this.events,
       startedAt: this.startedAt,
-      dataSig: FORM_SIGS[this.currentForm] || ''   // the form's words when this try was saved (checkResume)
+      version:   this.version || 0,
+      retake:    !!this.isRetake,
+      sessionId: SESSION_ID,
+      dataSig: sigOf(this.currentForm, this.version)   // the take's words when this try was saved (checkResume)
     }));
   },
 
@@ -1560,31 +1757,15 @@ const app = {
 
     this._renderStreak();
 
-    // Question text — for an EBSR this is the two-part instruction,
-    // because each part carries its own question inside its block.
-    const qtEl = document.getElementById('question-text');
-    qtEl.innerHTML = q.type === 'ebsr'
-      ? 'This question has two parts. Answer <strong>Part A</strong> and <strong>Part B</strong>.'
-      : cue(q.q);
+    // Above the question: question 7's "Read the paragraph." and the paragraph (its own 🔊)
+    const leadEl = document.getElementById('question-lead');
+    leadEl.innerHTML = q.type !== 'ebsr' && (q.lead || q.box) ? this._leadHTML(q.lead, q.box, 'q-box') : '';
+    leadEl.classList.toggle('hidden', !leadEl.innerHTML);
 
-    // Re-shown excerpt, when the item has one
-    const exEl = document.getElementById('excerpt-box');
-    if (q.excerpt && q.excerpt.length) {
-      exEl.classList.remove('hidden');
-      exEl.innerHTML = `
-        <div class="excerpt-label">📄 From the story</div>
-        ${q.excerpt.map((t, i) =>
-          `<p class="excerpt-para">
-             <button class="speak-btn para-speak-btn" onclick="speakParagraph(this)" title="Read this part aloud">🔊</button>
-             <span class="para-text">${q.hot ? hotParaHTML(q.partB.paras[i]) : esc(t)}</span>
-           </p>`
-        ).join('')}`;
-      exEl.classList.toggle('ht-excerpt', !!q.hot);
-    } else {
-      exEl.classList.remove('ht-excerpt');
-      exEl.classList.add('hidden');
-      exEl.innerHTML = '';
-    }
+    // The question: the stem with its cue words bold; on a two-part question, the real test's intro line (each part
+    // carries its own question in its block). Question 9 says "The following question has two parts." (the proctor, A1)
+    const qtEl = document.getElementById('question-text');
+    qtEl.innerHTML = q.type === 'ebsr' ? esc(q.intro || 'This question has two parts. First, answer part A. Then, answer part B.') : cue(q.q);
 
     // Reset feedback / buttons
     const fb = document.getElementById('feedback');
@@ -1596,20 +1777,47 @@ const app = {
     document.getElementById('next-btn').classList.add('hidden');
     document.getElementById('next-timer-bar').classList.add('hidden');
 
-    // Build the answer area — plain MC or a two-part EBSR
+    // Build the answer area — plain multiple choice or a two-part question
     this.selectedAnswer = null;
     this.ebsrSelections = null;
     this.questionLocked = false;
     const wrap = document.getElementById('answers');
     wrap.innerHTML = '';
     wrap.className = 'options-grid';
+    const hintSlot = document.getElementById('hint-slot');
+    hintSlot.innerHTML = '';
 
-    if (q.type === 'ebsr') this._renderEbsr(q, wrap);
-    else                   this._renderChoices(q, wrap, q.choices, null, q.longChoices);
+    let hint = null;
+    if (q.type === 'ebsr') hint = this._renderEbsr(q, wrap);
+    else {
+      hint = this._hintEl(q);
+      if (hint) hintSlot.appendChild(hint);
+      this._renderChoices(q, wrap, q.choices, null, q.n === 1);
+    }
 
     submitScorePartial();   // 📍 Right Now: a row at every question (Marcos 11/18), not every 5th
     this.saveProgress();
     this.startReadTimer();
+    // 💡 THE REMINDER READS ITSELF (the Warm Up only): open on the screen and read aloud as the question appears
+    if (hint) { const btn = hint.querySelector('.speak-btn'); setTimeout(() => { if (btn.isConnected && activeSpeakBtn !== btn) speakSpans(btn, hint.querySelector('.hint-text'), READ_RATE); }, 300); }
+  },
+
+  /* "Read the paragraph." / "Read the sentence from the passage." on its own line, then the story's words set off on their
+     own (question 7's paragraph, question 3's sentence), with a 🔊 that reads them */
+  _leadHTML(lead, words, cls) {
+    return (lead ? `<p class="q-lead">${esc(lead)}</p>` : '') +
+      (words ? `<div class="${cls}"><button class="speak-btn para-speak-btn" onclick="speakSpans(this, this.nextElementSibling, READ_RATE)" title="Read this aloud">🔊</button><span class="para-text">${esc(words)}</span></div>` : '');
+  },
+
+  /* 💡 Reminder (Warm Up only): a box with its own 🔊, open from the start (never behind a button) */
+  _hintEl(q) {
+    if (!reminders(this.currentForm) || !q.hint) return null;
+    const box = document.createElement('div');
+    box.className = 'hint-box';
+    box.innerHTML = `<button class="speak-btn" title="Read the reminder aloud">🔊</button><span class="hint-text"><span aria-hidden="true">💡</span> Reminder: ${esc(q.hint)}</span>`;
+    const btn = box.querySelector('.speak-btn');
+    btn.onclick = () => speakSpans(btn, box.querySelector('.hint-text'), READ_RATE);
+    return box;
   },
 
   /* ── MULTIPLE CHOICE ────────────────────────────────
@@ -1624,8 +1832,8 @@ const app = {
       btn.className = 'answer-btn' + (longChoices ? ' excerpt-choice' : '') + (noLetters ? ' ht-statement' : '');
       btn.dataset.answer = text;
       if (part) btn.dataset.part = part;
-      btn.innerHTML = noLetters ? `<span class="choice-text">${esc(text)}</span>`   // a statement to click, no letter (question 10)
-        : `<strong>${['A','B','C','D'][i]}.</strong>&nbsp;<span class="choice-text">${esc(text)}</span>`;
+      btn.innerHTML = noLetters ? `<span class="choice-text">${choiceHTML(text)}</span>`   // a statement to click, no letter (question 10)
+        : `<strong>${['A','B','C','D'][i]}.</strong>&nbsp;<span class="choice-text">${choiceHTML(text)}</span>`;
       btn.onclick = () => part ? this._selectPartChoice(part, text, btn) : this._selectChoice(text, btn);
 
       const speakBtn = document.createElement('button');
@@ -1649,19 +1857,31 @@ const app = {
      them, and both must be answered before confirm. Each
      part is scored and reported on its own, so a student
      who names the right inference but picks the wrong
-     evidence still earns the point they earned. */
+     evidence still earns the point they earned.
+     Question 3's Part A: "Read the sentence from the passage.", the sentence on its own line, then the question.
+     Question 10: Part A's statements have no letters; Part B's question, then the re-shown paragraphs in which only
+     the 4 sentences can be clicked. The 💡 reminder (Warm Up) sits under Part A's question. Returns it. */
   _renderEbsr(q, wrap) {
     this.ebsrSelections = { A: null, B: null };
     wrap.className = 'options-grid ebsr-item';
+    let hint = null;
 
     [['A', q.partA], ['B', q.partB]].forEach(([part, data]) => {
       const block = document.createElement('div');
       block.className = 'ebsr-part';
+      block.dataset.part = part;
 
       const label = document.createElement('div');
       label.className = 'ebsr-label part-' + part;
       label.textContent = 'Part ' + part;
       block.appendChild(label);
+
+      if (data.lead || data.quote) {
+        const lead = document.createElement('div');
+        lead.className = 'ebsr-lead';
+        lead.innerHTML = this._leadHTML(data.lead, data.quote, 'q-quote');
+        block.appendChild(lead);
+      }
 
       const qRow = document.createElement('div');
       qRow.className = 'ebsr-q-row';
@@ -1677,13 +1897,32 @@ const app = {
       qRow.appendChild(qText);
       block.appendChild(qRow);
 
-      const choiceWrap = document.createElement('div');
-      choiceWrap.className = 'ebsr-choices';
-      if (!(q.hot && part === 'B')) this._renderChoices(q, choiceWrap, data.choices, part, data.longChoices, q.hot && part === 'A');
-      block.appendChild(choiceWrap);
+      if (part === 'A') {
+        hint = this._hintEl(q);
+        if (hint) block.appendChild(hint);
+      }
+
+      if (q.hot && part === 'B') {
+        const ex = document.createElement('div');
+        ex.id = 'excerpt-box';
+        ex.className = 'excerpt-box ht-excerpt';
+        ex.innerHTML = `<div class="excerpt-label">📄 From the story · click one sentence</div>` +
+          data.excerpt.map(runs =>
+            `<p class="excerpt-para">
+               <button class="speak-btn para-speak-btn" onclick="speakParagraph(this)" title="Read this paragraph aloud">🔊</button>
+               <span class="para-text">${hotParaHTML(runs, data.choices)}</span>
+             </p>`).join('');
+        block.appendChild(ex);
+      } else {
+        const choiceWrap = document.createElement('div');
+        choiceWrap.className = 'ebsr-choices';
+        this._renderChoices(q, choiceWrap, data.choices, part, part === 'B', q.hot && part === 'A');
+        block.appendChild(choiceWrap);
+      }
 
       wrap.appendChild(block);
     });
+    return hint;
   },
 
   _selectChoice(text, btn) {
@@ -1735,19 +1974,18 @@ const app = {
     const q = this.currentBank[this.currentIndex];
     if (this.questionLocked) return;
     const missBefore = this.missedQuestions.length;   // this question's misses come after (logAnswers)
+    const whyOf = (data, pick) => (data.why && data.why[pick]) || '';
 
-    let correct, correctAnswerStr;
-    let pointsEarned = 0, partsRight = 0, partsTotal = 1;
+    let correct, pointsEarned = 0, partsRight = 0;
 
     if (q.type === 'ebsr') {
       if (!this.ebsrSelections || !this.ebsrSelections.A || !this.ebsrSelections.B) {
-        // question 10 (11/18): Part B has no list — say where its answer is
+        // question 10: Part B has no list — say where its answer is
         this._warn(q.hot && this.ebsrSelections && this.ebsrSelections.A && !this.ebsrSelections.B
-          ? '⚠️ For Part B, tap one sentence in the paragraphs above.'
+          ? '⚠️ For Part B, click one sentence in the paragraphs.'
           : '⚠️ Answer both Part A and Part B before you confirm.');
         return;
       }
-      partsTotal = 2;
       const rightA = this.ebsrSelections.A === q.partA.answer;
       const rightB = this.ebsrSelections.B === q.partB.answer;
       partsRight   = (rightA ? 1 : 0) + (rightB ? 1 : 0);
@@ -1762,20 +2000,18 @@ const app = {
           skill: skillFor(q, idx),
           yourAnswer: this.ebsrSelections[part],
           correct: data.answer,
-          explanation: data.explanation || ''
+          explanation: whyOf(data, this.ebsrSelections[part])
         });
       });
-      correctAnswerStr = `Part A — ${q.partA.answer}  ·  Part B — ${q.partB.answer}`;
     } else {
       if (!this.selectedAnswer) return;
       correct = this.selectedAnswer === q.answer;
-      correctAnswerStr = q.answer;
       pointsEarned = correct ? 1 : 0;
       if (!correct) {
         this.missedQuestions.push({
           id: q.id, q: q.q, skill: skillFor(q, 0),
-          yourAnswer: this.selectedAnswer, correct: correctAnswerStr,
-          explanation: q.explanation || ''
+          yourAnswer: this.selectedAnswer, correct: q.answer,
+          explanation: whyOf(q, this.selectedAnswer)
         });
       }
     }
@@ -1785,9 +2021,8 @@ const app = {
     logAnswers(q, this.missedQuestions.slice(missBefore));   // 📍 Right Now: a box per scored part
     this.streak = correct ? this.streak + 1 : 0;
 
-    // Freeze the item and mark it up
+    // Freeze the item and mark it up: the right choice green; the student's wrong pick red
     answerControls().forEach(el => { el.disabled = true; });
-
     if (q.type === 'ebsr') {
       [['A', q.partA], ['B', q.partB]].forEach(([part, data]) => {
         document.querySelectorAll(`.answer-btn[data-part="${part}"]`).forEach(btn => {
@@ -1795,7 +2030,7 @@ const app = {
           else if (btn.dataset.answer === this.ebsrSelections[part])   btn.classList.add('incorrect');
         });
       });
-      // question 10: the key sentence green, a wrong tapped sentence red
+      // question 10: the key sentence green, a wrong clicked sentence red
       if (q.hot) document.querySelectorAll('#excerpt-box .ht-sent').forEach(sp => {
         sp.classList.add('locked-choice');
         if (sp.dataset.answer === q.partB.answer)               sp.classList.add('correct');
@@ -1808,34 +2043,43 @@ const app = {
       });
     }
 
+    /* FEEDBACK AFTER EVERY QUESTION, IN EVERY PART (the rebuild, 11/20): ✅ or ❌, the Why for the choice the student
+       picked (the drafts give every choice one), and after a miss the right answer — then it reads itself aloud.
+       A two-part question: Part A and Part B, each its own ✅ / ❌ and Why. */
     const partial = q.type === 'ebsr' && partsRight === 1;
     const fb = document.getElementById('feedback');
     fb.className = 'feedback-box ' + (correct ? 'correct' : partial ? 'partial' : 'incorrect');
     fb.style.display = 'block';
-
+    const said = (data, pick, right, label) =>
+      `<div class="fb-part${right ? ' fb-ok' : ' fb-miss'}"${label ? ` data-part="${label}"` : ''}>` +
+      (label ? `<strong class="fb-label">Part ${label}:</strong> ${right ? '✅' : '❌'} ` : '') +
+      `<span class="fb-why">${esc(whyOf(data, pick))}</span>` +
+      (right ? '' : `<div class="fb-right">The right answer is: <strong>${choiceHTML(data.answer)}</strong></div>`) + `</div>`;
+    let html;
     if (q.type === 'ebsr') {
       const head = correct
         ? `✅ <strong>Correct!</strong> You got both parts right.`
         : partial
-          ? `⚠️ <strong>1 of 2 parts right.</strong> You earned 1 point. Check the part marked in red.`
+          ? `⚠️ <strong>1 of 2 parts right.</strong> You earned 1 point.`
           : `❌ <strong>Not quite.</strong> Neither part was right.`;
-      fb.innerHTML = `${head}<br>
-        <strong>Part A</strong> — ${esc(q.partA.answer)}<br>${esc(q.partA.explanation)}<br><br>
-        <strong>Part B</strong> — ${esc(q.partB.answer)}<br>${esc(q.partB.explanation)}`;
-    } else if (correct) {
-      fb.innerHTML = `✅ <strong>Correct!</strong><br>${esc(q.explanation)}`;
+      html = `<div class="fb-head">${head}</div>` +
+        said(q.partA, this.ebsrSelections.A, this.ebsrSelections.A === q.partA.answer, 'A') +
+        said(q.partB, this.ebsrSelections.B, this.ebsrSelections.B === q.partB.answer, 'B');
     } else {
-      fb.innerHTML = `❌ <strong>Not quite.</strong> The correct answer is:<br><strong>${esc(correctAnswerStr)}</strong><br>${esc(q.explanation)}`;
+      html = `<div class="fb-head">${correct ? '✅ <strong>Correct!</strong>' : '❌ <strong>Not quite.</strong>'}</div>` +
+        said(q, this.selectedAnswer, correct, '');
     }
 
-    // Feedback read-aloud button
+    // Feedback read-aloud button; the feedback reads itself (next-waits.js holds Next until the voice is done)
     const fbSpeakBtn = document.createElement('button');
     fbSpeakBtn.className = 'speak-btn';
+    fbSpeakBtn.id = 'fb-speak-btn';
     fbSpeakBtn.style.cssText = 'float:left;margin:0 10px 4px 0;';
     fbSpeakBtn.textContent = '🔊';
+    fbSpeakBtn.title = 'Read this aloud';
     const fbBody = document.createElement('div');
     fbBody.className = 'fb-body';
-    fbBody.innerHTML = fb.innerHTML;
+    fbBody.innerHTML = html;
     fb.innerHTML = '';
     fb.appendChild(fbSpeakBtn);
     fb.appendChild(fbBody);
@@ -1846,6 +2090,8 @@ const app = {
     this._renderStreak();
     this.saveProgress();
     this.startNextTimer();
+    stopActiveSpeech();
+    speakSpans(fbSpeakBtn, fbBody, READ_RATE);
   },
 
   /* ── NEXT QUESTION ── */
@@ -1868,7 +2114,6 @@ const app = {
     this.finishedAt = new Date().toISOString(); logEvent('finish');
     this.stopTimerEngine();
     localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(ILFIAB_SESSION_ID_KEY);
 
     const total = bankPoints(this.currentBank);
     const pct   = Math.round((this.score / total) * 100);
@@ -1881,6 +2126,8 @@ const app = {
       scores.push({
         name:    this.studentName,
         form:    this.currentForm,
+        version: (this.version || 0) + 1,
+        retake:  !!this.isRetake,
         attempt: attemptNum,
         score:   this.score,
         total,
@@ -1904,9 +2151,18 @@ const app = {
 
     this.show('end-screen');
 
+    const partName = `${FORM_NAMES[this.currentForm]}${retakeTag(this.currentForm)}`;
+    document.getElementById('end-title').textContent = `🎉 ${partName} Complete!`;
     document.getElementById('final-score-sub').textContent = SHARE_MODE
-      ? `Form ${this.currentForm} · Guest view — this score was not saved`
-      : `Form ${this.currentForm} · Attempt ${attemptNum} · ${this.studentName}`;
+      ? `${partName} · Guest view — this score was not saved`
+      : `${partName} · Try ${attemptNum} · ${this.studentName}`;
+    // what opens next (the gates): the Warm Up → the Review → Test A, at 70% of the points
+    const nextNote = document.getElementById('final-next');
+    const opens = { W: 'the Review', R: 'Test A' }[this.currentForm];
+    nextNote.textContent = SHARE_MODE || !opens ? '' : pct >= PASS_PCT
+      ? `🔓 ${score70(this.score, total)} — ${opens} is open!`
+      : `Get ${Math.ceil(PASS_PCT / 100 * total)} of ${total} to open ${opens}. You can try again.`;
+    nextNote.classList.toggle('hidden', !nextNote.textContent);
     document.getElementById('final-msg').textContent = msg;
 
     const pctEl = document.getElementById('final-percent');
@@ -1941,8 +2197,8 @@ const app = {
           `<div class="missed-item">
             <div class="mi-label">${esc(m.id)}${m.skill ? ` · <span class="mi-skill">${esc(m.skill)}</span>` : ''}</div>
             <div style="margin:3px 0;">${cue(m.q)}</div>
-            <div>Your answer: <span style="color:var(--danger);">${esc(m.yourAnswer)}</span></div>
-            <div>✅ Correct: <strong style="color:var(--correct);">${esc(m.correct)}</strong></div>
+            <div>Your answer: <span style="color:var(--danger);">${choiceHTML(m.yourAnswer)}</span></div>
+            <div>✅ Correct: <strong style="color:var(--correct);">${choiceHTML(m.correct)}</strong></div>
             ${m.explanation ? `<div style="margin-top:5px;font-size:0.85rem;color:#555;font-style:italic;">💡 ${esc(m.explanation)}</div>` : ''}
           </div>`
         ).join('');
@@ -1951,10 +2207,6 @@ const app = {
     }
 
     if (pct >= 70) startConfetti(pct);
-
-    if (!reviewMode && !SHARE_MODE && allFormsCompletedOnce(this.studentName)) {
-      setTimeout(() => this.showScores(true), 3000);
-    }
   },
 
   /* ── SPEAK QUESTION ── */
@@ -1981,14 +2233,16 @@ const app = {
     }
     noEl.style.display = 'none';
 
-    const forms = ['A', 'B', 'C'];
+    const forms = FORMS;
+    // a student sees their own tries; Mr. O sees everyone's on this computer
+    const mine = this.studentName === 'Mr. O (Teacher)' ? all : all.filter(s => s.name === this.studentName);
 
     const summaryCards = forms.map(form => {
-      const best = all.filter(s => s.form === form && s.done)
+      const best = mine.filter(s => s.form === form && s.done)
         .reduce((b, r) => (!b || r.pct > b.pct) ? r : b, null);
       if (!best) {
         return `<div class="sb-summary-card">
-          <div class="sb-summary-label">Form ${form}</div>
+          <div class="sb-summary-label">${FORM_NAMES[form]}</div>
           <div class="sb-summary-grade" style="color:#ccc;">—</div>
           <div class="sb-summary-score" style="color:#aaa;">Not yet completed</div>
         </div>`;
@@ -1996,46 +2250,33 @@ const app = {
       const grade = letterGrade(best.pct);
       const gc = best.pct>=90?'#27ae60':best.pct>=80?'#2980b9':best.pct>=70?'#f39c12':best.pct>=60?'#e67e22':'#e74c3c';
       return `<div class="sb-summary-card">
-        <div class="sb-summary-label">Form ${form}</div>
+        <div class="sb-summary-label">${FORM_NAMES[form]}</div>
         <div class="sb-summary-grade" style="color:${gc};">${grade}</div>
         <div class="sb-summary-score">${best.score}/${best.total} · ${best.pct}%</div>
-        <div class="sb-summary-attempt">Best of ${all.filter(s=>s.form===form&&s.done).length} attempt(s)</div>
+        <div class="sb-summary-attempt">Best of ${mine.filter(s=>s.form===form&&s.done).length} tr${mine.filter(s=>s.form===form&&s.done).length === 1 ? 'y' : 'ies'}</div>
       </div>`;
     }).join('');
 
     const details = forms.map(form => {
-      const rows = all.filter(s => s.form === form && s.done);
+      const rows = mine.filter(s => s.form === form && s.done);
       if (!rows.length) return '';
-      const att1 = rows.filter(r => (r.attempt||1) === 1);
-      const att2 = rows.filter(r => (r.attempt||1) >= 2);
-
-      const buildTable = (attempts, label, headerColor) => {
-        if (!attempts.length) return '';
-        return `<div style="margin-bottom:14px;">
-          <div style="display:inline-block;background:${headerColor};color:white;
-                      font-size:0.72rem;font-weight:bold;letter-spacing:1px;
-                      text-transform:uppercase;border-radius:6px;padding:3px 10px;
-                      margin-bottom:6px;">${label}</div>
-          <table class="scoreboard-table">
-            <thead><tr><th>Score</th><th>%</th><th>Grade</th><th>Time</th><th>Date</th></tr></thead>
-            <tbody>${attempts.map(r => {
-              const grade = letterGrade(r.pct);
-              const cls   = r.pct>=90?'score-good':r.pct>=70?'score-ok':'score-bad';
-              return `<tr>
-                <td>${r.score}/${r.total}</td>
-                <td class="${cls}">${r.pct}%</td>
-                <td class="${cls}" style="font-weight:800;">${grade}</td>
-                <td>${r.time||'—'}</td>
-                <td>${r.date}</td>
-              </tr>`;
-            }).join('')}</tbody>
-          </table>
-        </div>`;
-      };
-
-      return `<h3 style="color:var(--primary);margin:22px 0 8px;border-bottom:2px solid #e0e0e0;padding-bottom:6px;">Form ${form}</h3>
-        ${buildTable(att1,'Attempt 1','#d35400')}
-        ${buildTable(att2,'Attempt 2','#f39c12')}`;
+      return `<h3 style="color:var(--primary);margin:22px 0 8px;border-bottom:2px solid #e0e0e0;padding-bottom:6px;">${FORM_NAMES[form]}</h3>
+        <table class="scoreboard-table">
+          <thead><tr><th>Try</th>${versionCount(form) > 1 ? '<th>Take</th>' : ''}<th>Score</th><th>%</th><th>Grade</th><th>Time</th><th>Date</th></tr></thead>
+          <tbody>${rows.map(r => {
+            const grade = letterGrade(r.pct);
+            const cls   = r.pct>=90?'score-good':r.pct>=70?'score-ok':'score-bad';
+            return `<tr>
+              <td>${r.attempt || 1}${r.retake ? ' (Retake)' : ''}</td>
+              ${versionCount(form) > 1 ? `<td>${r.version || 1}</td>` : ''}
+              <td>${r.score}/${r.total}</td>
+              <td class="${cls}">${r.pct}%</td>
+              <td class="${cls}" style="font-weight:800;">${grade}</td>
+              <td>${r.time||'—'}</td>
+              <td>${r.date}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>`;
     }).join('');
 
     listEl.innerHTML = `
@@ -2098,17 +2339,13 @@ const app = {
   printResults() {
     const all = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
     if (!all.length) { alert('No scores to print yet!'); return; }
-    const rows = ['A','B','C'].flatMap(form =>
+    const rows = FORMS.flatMap(form =>
       all.filter(s => s.form === form).map(r => {
         const cc  = r.pct >= 80 ? 'good' : r.pct >= 60 ? 'ok' : 'bad';
-        const att = r.attempt || 1;
-        const attStyle = att === 1
-          ? 'background:#d35400;color:white;padding:2px 7px;border-radius:4px;font-size:0.8em;'
-          : 'background:#f39c12;color:#5a3000;padding:2px 7px;border-radius:4px;font-size:0.8em;';
         return `<tr>
-          <td>${r.name||'—'}</td>
-          <td>Form ${r.form}</td>
-          <td><span style="${attStyle}">Attempt ${att}</span></td>
+          <td>${esc(r.name||'—')}</td>
+          <td>${FORM_NAMES[form]}${r.retake ? ' — Retake' : ''}${versionCount(form) > 1 ? ' · Take ' + (r.version || 1) : ''}</td>
+          <td>Try ${r.attempt || 1}</td>
           <td>${r.score}/${r.total}</td>
           <td class="${cc}">${r.pct}%</td>
           <td>${r.time||'—'}</td>
@@ -2116,16 +2353,16 @@ const app = {
         </tr>`;
       })
     ).join('');
-    const html = `<html><head><title>Inferences (Literary) FIAB Review Scores</title>
+    const html = `<html><head><title>${SITE_TITLE} · Score Report</title>
       <style>body{font-family:Arial;padding:20px;}h2{color:#6b21a8;}
       table{width:100%;border-collapse:collapse;margin-top:12px;}
       th,td{border:1px solid #ccc;padding:8px 12px;text-align:center;}
       th{background:#6b21a8;color:white;}
       .good{color:green;font-weight:bold;}.ok{color:orange;font-weight:bold;}.bad{color:red;font-weight:bold;}</style>
       </head><body>
-      <h2>🔍 SBAC Practice — Make &amp; Support Inferences (Literary) — Score Report</h2>
-      <p>Printed: ${new Date().toLocaleString()}</p>
-      <table><tr><th>Name</th><th>Form</th><th>Attempt</th><th>Score</th><th>%</th><th>Time</th><th>Date</th></tr>${rows}</table>
+      <h2>🔍 ${SITE_TITLE} · Score Report</h2>
+      <p>Smarter Balanced FIAB Practice · RL.4.1 · Mr. O's 4th Grade · Printed: ${new Date().toLocaleString()}</p>
+      <table><tr><th>Name</th><th>Part</th><th>Try</th><th>Score</th><th>%</th><th>Time</th><th>Date</th></tr>${rows}</table>
       </body></html>`;
     const w = window.open('', '_blank');
     w.document.write(html); w.document.close(); w.print();
@@ -2155,6 +2392,7 @@ const app = {
     this.studentName    = '';
     loggedInName        = '';
     unlockedForms       = new Set();
+    retakeFor           = '';
     document.getElementById('name-select').value = '';
     document.getElementById('student-pin').value = '';
     document.getElementById('pin-section').classList.add('hidden');
@@ -2301,13 +2539,15 @@ function stopConfetti() {
 }
 
 /* ── BOOT ────────────────────────────────────────────── */
+document.title = SITE_TITLE;
+fillCounts();
 app.init();
 if (TEACH) app._teachReady();                                              // a Try-it link from the Teacher screen
 else if (location.hash === '#teacher' && teacherUnlocked()) app.openTeacher();   // ← Teacher screen from a Try-it run
 
 /* ── CLOSED-TO-STUDENTS LOCK ────────────────────────── */
 (function applyReviewLock() {
-  if (REVIEW_OPEN || SHARE_MODE) return;
+  if (ANY_OPEN || SHARE_MODE) return;
   const btn = document.querySelector('.lgs-btn');
   if (!btn) return;
   btn.disabled = true;
@@ -2351,11 +2591,48 @@ if (window.SpotSync) SpotSync.init({
   site: 'sbac-inferences-lit-fiab-review', key: STORAGE_KEY, url: SHEET_URL, app,
   who: () => loggedInName,
   skip: () => SHARE_MODE || reviewMode,
-  usable: s => Array.isArray(s.currentBank) && s.currentBank.length > 0,
+  // a save of these questions only: an old site's save (Forms A–C) or one from before the words changed is never brought back
+  usable: s => Array.isArray(s.currentBank) && s.currentBank.length > 0 && saveIsCurrent(s),
   // finished parts follow the student too (Marcos 11/12: "Make finished parts and unlocks follow kids across computers next?" → "Yes, build it")
   records: [{ key: SCORES_KEY }],
   refresh: name => applyFormLocks(name)
 });
+
+/* ── TESTS ARE TAKEN AT SCHOOL (Marcos 11/12/2026: "allow the kids to do the reviews only and make all of those [tests]
+   off limits" at home → "I like your time idea") ──
+   school-clock.js (the same file on every test site) says whether it is the school day: Monday–Friday, 8:40 AM–3:10 PM
+   (12:50 PM on early-dismissal days), by the clock of the site's own address, not the computer's. Outside it
+   Test A and Test B (and their retakes) are shut — each button reads "At school only" — and a test started at
+   school waits for the next school day (its Resume button is shut, with a note). The Warm Up and the Review stay open at
+   home. A test already on the screen at 3:10 goes on. The guest view (?share=), Try it and Teacher Access are never shut. */
+const SCHOOL_NOTE = 'You finish the test at school. It opens on school days from 8:40 to 3:10.';
+function atSchoolNow() { return !window.SchoolClock || SchoolClock.atSchool(); }
+function schoolOnly(form) { return !SHARE_MODE && isTest(form) && testFlag(form) && !atSchoolNow(); }
+// The "Welcome back" box: a saved TEST outside the school day — Resume shut, a note under it
+function markSchoolResume() {
+  const rc = document.getElementById('resume-container');
+  const btn = rc && rc.querySelector('.resume-btn');
+  if (!btn) return;
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { data = null; }
+  const shut = !!data && !rc.classList.contains('hidden') && schoolOnly(data.currentForm);
+  btn.disabled = shut;
+  btn.classList.toggle('locked', shut);
+  let note = document.getElementById('resume-school-note');
+  if (shut && !note) {
+    note = document.createElement('p');
+    note.id = 'resume-school-note';
+    note.className = 'locked-note';
+    note.textContent = '🏫 ' + SCHOOL_NOTE;
+    btn.insertAdjacentElement('afterend', note);
+  } else if (!shut && note) note.remove();
+}
+function applySchoolLock() {
+  if (loggedInName && !SHARE_MODE) applyFormLocks(loggedInName);
+  markSchoolResume();
+}
+if (window.SchoolClock) SchoolClock.whenKnown(applySchoolLock);
+setInterval(applySchoolLock, 30000);
 
 /* the teacher/admin guest link (share.js, Marcos 11/13): its 🧑‍🏫 Teacher / admin guest button opens the Teacher screen, no PIN */
 if (window.SHARE_TEACHER) window.SHARE_OPEN_TEACHER = () => app.openTeacher();

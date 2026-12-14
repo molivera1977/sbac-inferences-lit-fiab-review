@@ -1,335 +1,440 @@
-/* ═══════════════════════════════════════════════════════
-   SBAC FIAB REVIEW · Make and Support Inferences (Literary)
-   FORM B — 3 passages, 10 items, 16 scored points
-   Same blueprint as Form A on new passages, so a second
-   attempt is real practice instead of a memory test.
-   Item 3 here uses the quotation-mark irony template from
-   the blueprint (why an author puts a word in quotes).
-═══════════════════════════════════════════════════════ */
+/* SBAC Practice: Make and Support Inferences (Literary) — Test B.
+   BUILT from the approved drafts by the site's private build step. Do not edit by hand: the drafts are the
+   source; build again after any change. drafts fingerprint: 88e4c6ae6647 */
 window.FORM_B = {
-
-  passages: [
-
-    /* ── PASSAGE 1 ── humorous first-person realistic fiction */
+ "passages": [
+  {
+   "title": "The Noodle Report",
+   "subtitle": "",
+   "note": "",
+   "paragraphs": [
+    "Every Friday, one student in our class takes Noodle, our class guinea pig, home for the weekend. On Monday, that student gives a report about everything Noodle did. The reports are always identical: Noodle ate hay, Noodle drank water, and Noodle slept in his little wooden hut. Even our teacher yawns during them, although she pretends she is only stretching.",
+    "When it was finally Juniper's turn, she telephoned me on Friday night with what she described as a genius idea.",
+    "\"Otis, this weekend Noodle is going to do something amazing,\" she announced. \"We are building him an obstacle course, and we are going to film the whole thing for the class.\"",
+    "\"Does Noodle want to do something amazing?\" I asked. Noodle mostly enjoys chewing hay and staring at the wall.",
+    "\"Everyone wants to do something amazing,\" she said. \"Come over at nine.\"",
+    "Juniper called it a \"simple\" obstacle course. By ten o'clock on Saturday morning, it stretched across her entire living room. There were tunnels made from paper towel tubes and a ramp made from a cutting board. There was a bridge of library books and a twisting maze of shoe boxes held together with an enormous amount of tape. At the finish line, Juniper had arranged a single piece of lettuce on a tiny pillow, like a trophy.",
+    "\"He is going to love this,\" she declared, placing Noodle gently at the starting line. I held up her mom's phone and pressed the record button.",
+    "Noodle sniffed the first tunnel. He sniffed the ramp. Then he turned around, squeezed through a gap between two shoe boxes, and scurried under the couch faster than I had ever seen him move.",
+    "\"That was not part of the course,\" I said.",
+    "\"Thank you, Otis,\" Juniper muttered. \"I noticed.\"",
+    "We lay flat on the carpet and peered under the couch. There was a sock, a crayon, and a lot of dust. There was no Noodle.",
+    "For the next hour, we searched absolutely everywhere. We crawled through the kitchen, the bathroom, and the hallway closet. We made squeaking noises and held out lettuce. We even played a video of other guinea pigs, hoping Noodle would want to meet them. Nothing worked.",
+    "\"What if he got outside?\" Juniper whispered, staring at the front door. Her voice wobbled, and she clutched the lettuce pillow against her chest.",
+    "I wanted to keep racing from room to room, but racing was not working. So I made myself stand still in the hallway and think about everything our teacher had taught us about guinea pigs. Then I remembered the one sound that Noodle could never ignore.",
+    "\"Juniper,\" I said, \"get the carrots out of the refrigerator. Not one carrot. The whole bag.\"",
+    "She looked puzzled, but she did it. The moment she crinkled the plastic bag, an excited squeal echoed from somewhere down the hall. Our teacher had told us that guinea pigs always recognize the sound of a snack.",
+    "We discovered Noodle in her parents' bedroom, tucked inside her dad's slipper and nibbling the fuzzy lining as if nothing unusual had happened. Juniper scooped him up and held him close for a long time, as if he might vanish again.",
+    "On Monday, Juniper gave her report. She described the tunnels, the ramp, and the great escape. Then she played the video, which was mostly my thumb and the back end of a guinea pig running away. The whole class laughed so hard that our teacher had to wipe her eyes. Nobody yawned.",
+    "\"So what did Noodle do this weekend?\" our teacher asked when everyone had calmed down.",
+    "Juniper grinned at me. \"Something amazing,\" she said."
+   ],
+   "footnotes": [],
+   "credit": "Written for this practice test."
+  },
+  {
+   "title": "The Hornet Cheer",
+   "subtitle": "",
+   "note": "",
+   "paragraphs": [
+    "I missed most of the soccer season because of my arm. I broke it in September, falling off the monkey bars. For six long weeks, I wore a heavy blue cast. I couldn't play. Every Saturday, I sat in the bleachers and watched my team play without me.",
+    "The doctor removed the cast at the end of October. \"You can play again, Ezra,\" she said. My arm looked pale and skinny. By then, only three games were left.",
+    "My team was called the Hornets. I had signed up in August, but I had never actually played with them. Now they seemed like strangers. They had inside jokes I didn't understand. They had nicknames for each other. Worst of all, they had a cheer.",
+    "Before every game, the Hornets gathered in a tight circle. They stacked their hands in the middle. Then they shouted a long, tricky cheer with claps, stomps, and a loud buzzing sound at the end. Everybody knew every word. Everybody except me. From the bleachers, I could never hear the words.",
+    "At my first practice, I stood at the edge of the huddle. I mumbled the parts I could guess. I clapped a second too late. My face burned. Nobody said anything mean. Nobody needed to. I felt like a visitor wearing somebody else's uniform.",
+    "Afterward, I sat on the bench and untied my cleats very slowly. I didn't want to walk past the others. I was sure they thought I didn't belong.",
+    "A girl named Della plopped down beside me. She was our goalie. I had watched her block dozens of shots from the bleachers. She had a messy ponytail and grass stains on both knees.",
+    "\"You were mumbling the whole time,\" she said.",
+    "\"I don't know the words,\" I admitted.",
+    "Della looked shocked. \"Nobody ever taught you the words? That isn't fair. Stand up.\"",
+    "She led me to the middle of the empty field. Then she taught me the cheer, one line at a time. She showed me where to clap and where to stomp. She clapped. I clapped. She stomped. I stomped. When I made a mistake, she didn't laugh. She just said, \"Again.\"",
+    "\"We'll practice until you know it,\" she promised. Her dad honked twice from the parking lot, but Della just waved at him to wait.",
+    "We practiced over and over. My voice got scratchy. My hands got sore from clapping. I didn't care.",
+    "\"You've got it, Ezra,\" Della announced. \"Now you're officially a Hornet.\"",
+    "On Saturday, the team gathered before the game, and my heart was pounding like a drum. I stacked my hand on top of the others. Then I opened my mouth and shouted every single word along with my teammates. I clapped at exactly the right moment. I stomped so hard that my shin guards rattled.",
+    "Della caught my eye across the circle and gave me a tiny nod. It felt better than any trophy.",
+    "We lost that game, four to two. The other team was really good. Somehow, it didn't matter. On the way to the parking lot, somebody started the cheer again, just for fun. I was the loudest Hornet of all."
+   ],
+   "footnotes": [],
+   "credit": "Written for this practice test."
+  },
+  {
+   "title": "Why Porcupine Wears Quills",
+   "subtitle": "A Pourquoi Tale",
+   "note": "Why does a porcupine wear a coat of sharp quills? This invented pourquoi tale answers that question about nature, beginning with a porcupine who adored hugs.",
+   "paragraphs": [
+    "Long ago, Porcupine had no quills. Her coat was thick and silky, as soft as a dandelion puff, and she loved her friends with all her heart. Whenever she spotted one of them, she rushed over and squeezed them in an enormous, affectionate hug.",
+    "At first, the other animals did not mind. But Porcupine hugged too often and too hard. She hugged Squirrel while he was counting his acorns, and the acorns scattered in every direction. She hugged Raccoon in the middle of his nap, and he woke up with such a fright that he tumbled out of his tree. She hugged Rabbit so tightly that Rabbit could hardly breathe. She hugged Mouse so enthusiastically that his whiskers stayed crumpled for a week.",
+    "One afternoon, Raccoon sat down beside her. \"Porcupine,\" he said gently, \"we all like you very much. But sometimes we need a little room.\"",
+    "Porcupine nodded, but she was not really listening. Her mind was already on her next hug. The very next morning, she noticed Deer drinking at the stream and galloped toward Deer with her paws stretched wide.",
+    "Deer was so startled that she leaped across the stream and bounded into the woods. Porcupine could not stop in time. Her paws skidded on the wet grass. She slid down the muddy bank and rolled straight into a thicket of thistles and thorns.",
+    "When she finally crawled out, hundreds of sharp spines were stuck in her soft fur. She tried to shake them loose, but they clung tight. She tugged at them with her teeth, but they would not come out. By evening, they had hardened into a prickly coat of quills.",
+    "Sore and tired, Porcupine waddled to Squirrel's tree for comfort. She reached out to hug him.",
+    "\"Ouch!\" cried Squirrel, scrambling up the trunk. \"Please stay back!\" He peered down at her from a high branch, trembling.",
+    "The same thing happened with Raccoon and with Rabbit. Everyone she approached jumped out of her way. That night, Porcupine sat alone beneath a fern, feeling miserable and bewildered.",
+    "Then she began to think. She remembered the acorns rolling away and Raccoon tumbling out of his tree. She remembered Rabbit gasping for breath and Mouse smoothing his whiskers. She remembered the gentle words she had ignored. She had never once asked her friends whether they wanted a hug. For the first time, she imagined how each of those hugs must have felt.",
+    "\"Even when my coat was soft, my hugs sometimes hurt my friends,\" she whispered.",
+    "The next morning, Porcupine walked cautiously to the clearing where her friends were gathered. This time, she stopped a few steps away and smiled.",
+    "\"Good morning,\" she said. \"I would like to sit with you. May I come a little closer?\"",
+    "The animals glanced at one another in astonishment. Then Raccoon patted the ground beside him, leaving plenty of space. \"There is a spot right here,\" he said.",
+    "From that day on, Porcupine asked before she came near anyone, and she always left plenty of room. Her friends visited her more often than ever. They never had to run away again.",
+    "Porcupine kept the quills from her fall into the thorns. That is why porcupines wear coats of sharp quills to this day. So if you ever meet one in the woods, remember Porcupine's lesson. Give it plenty of room, and wait politely to be invited."
+   ],
+   "footnotes": [
     {
-      id: "B-P1",
-      title: "Beatriz Has a System",
-      source: "Original practice passage",
-      genre: "Realistic fiction",
-      paragraphs: [
-        "The class turtle needed a new tank, the new tank cost ninety dollars, and Beatriz Salas had a system.",
-        "Beatriz always has a system. In September her system for remembering her homework involved three rubber bands and a bell. I have sat next to her since the first day of fourth grade. I have learned to ask exactly one question, which is: how much of this is going to happen to me?",
-        "\"A car wash,\" she said at recess, and unfolded a piece of paper on the blacktop. There was a drawing on it. There were arrows.",
-        "\"Saturday. My uncle's driveway. Five dollars a car. Eighteen cars and Shelldon gets his tank.\"",
-        "\"Beatriz, your uncle's driveway is on a hill.\"",
-        "\"That's the whole system, Jonah,\" she said, tapping the arrows. \"Gravity does the rinsing. We just do the soap.\"",
-        "I want it on the record that I looked at that hill on Friday afternoon. I stood at the top of it and I looked all the way down to the street, and I said, \"Beatriz, the water is going to go somewhere.\"",
-        "\"The water,\" she said, \"is going to go DOWN. That is what water does. That is why it is a system.\"",
-        "Saturday started fine. We hung a bedsheet sign on the mailbox. Beatriz had two buckets, four sponges, a hose, and what she called a \"waterproof\" plan. It turned out she had written the plan in marker on a paper towel.",
-        "She put me at the top of the driveway with the hose and took the money herself, because, she said, I have a face that gives discounts.",
-        "The first three cars went great. The fourth car was Mr. Pilar's minivan, and Mr. Pilar likes things clean, so Beatriz turned the hose all the way up.",
-        "Here is the thing about a hill. The soapy water from the minivan ran down past car five. It ran under car six. It kept going, out of the driveway, across the sidewalk, and into the street, and then it just kept on going down Ellis Street in a long white river with sponges floating in it.",
-        "A man pushing a stroller stopped and let the whole thing go by. He looked at me. I looked at the sky.",
-        "Mrs. Nakamura came out onto her porch three houses down and looked at the bubbles going by her mailbox.",
-        "\"Is there a parade?\" she called.",
-        "Beatriz ran down the hill after the sponges. I ran after Beatriz. By the time we got to the corner there was foam in the storm drain and a very confused dog, and somewhere behind us Mr. Pilar was still waiting for his minivan to be rinsed.",
-        "We got eleven cars. Fifty-five dollars. Beatriz counted it twice on the curb with her shoes soaked through.",
-        "\"Fifty-five,\" she said. \"That's a start.\"",
-        "She wrote the number on her hand so she would not lose it.",
-        "On Monday Ms. Reyes read Mrs. Nakamura's email out loud to the whole class, the part where she said she had never once seen a parade on Ellis Street before and hoped there would be another.",
-        "Then Ms. Reyes looked at Beatriz over the top of the paper.",
-        "\"Beatriz,\" she said, \"a good plan and a good idea are not the same thing.\"",
-        "Beatriz nodded seriously, the way you nod at something wise. Then she got out a clean sheet of paper.",
-        "\"Next week,\" she whispered to me, \"a bake sale. Flat ground. I already have the system.\""
-      ]
-    },
-
-    /* ── PASSAGE 2 ── quiet first-person realistic fiction */
-    {
-      id: "B-P2",
-      title: "Second Chair",
-      source: "Original practice passage",
-      genre: "Realistic fiction",
-      paragraphs: [
-        "At my old school I was first chair clarinet. I am aware that first chair clarinet is not a famous thing to be. I am telling you anyway, because for two years it was the thing I was.",
-        "At Fairhaven Elementary, Mr. Duarte handed me a folder and pointed at a chair on the end of the second row.",
-        "\"Second chair for now,\" he said. \"We'll see in November.\"",
-        "It was October third. November was a very long way away.",
-        "I counted the weeks on the calendar in my room twice, in case I had it wrong the first time.",
-        "The girl in first chair was named Hana and she was good. I want to be fair about that. She had a real wooden clarinet instead of a plastic one, and when we played the scale at the start of rehearsal her sound came out round and finished, like it had been waiting in there the whole time.",
-        "Mine came out fine. Fine is a word I have used a lot since we moved.",
-        "I have used it about the new house, and the new street, and the food in the cafeteria.",
-        "For three weeks I did not talk to anybody in band. I came in, I assembled my clarinet, I played the notes on the page, I took it apart, I left. Mom said give it time. Grandma said the same thing in Portuguese, which somehow made it sound more like an instruction.",
-        "The piece for the winter concert had a solo in it. Eight measures, near the end, and Mr. Duarte gave it to Hana, which was correct and which I did not enjoy.",
-        "On the Thursday before Halloween, Hana turned all the way around in her chair while everyone was packing up.",
-        "\"Where did you move from?\"",
-        "\"Cranston,\" I said. \"Rhode Island.\"",
-        "\"Did you have band there?\"",
-        "\"Yeah.\"",
-        "\"What were you?\"",
-        "I did not want to say it. Saying it out loud in this room, in this chair, felt like bragging about a house I did not live in anymore.",
-        "\"First chair,\" I said.",
-        "Hana did not say oh. She did not say that's cool and turn back around. She put her clarinet down across her knees.",
-        "\"Wait. What was the fingering your teacher taught you for high C? Because Mr. Duarte's makes my hand cramp and I've been doing it wrong for a year, I think.\"",
-        "So I showed her. And then she showed me the trick she uses for the fast part in measure forty, where you do not actually move the finger you think you move. And then we were both late to social studies.",
-        "Mr. Duarte saw us come in late and said nothing.",
-        "At rehearsal the next week she scooted her chair over about four inches so our music stands lined up, which is a small thing and is also not a small thing.",
-        "In November Mr. Duarte did the chair test. Hana stayed first. I stayed second.",
-        "I thought I would mind more than I did. What I minded, walking out of the band room, was that I only had two more days until Thanksgiving break, when there would be no rehearsal at all.",
-        "It turns out second chair is close enough to hear somebody."
-      ]
-    },
-
-    /* ── PASSAGE 3 ── pourquoi tale */
-    {
-      id: "B-P3",
-      title: "Why the Cedar Keeps Her Green Coat",
-      source: "Original practice passage",
-      genre: "Pourquoi tale",
-      note: "A pourquoi tale is a story that explains how something in nature came to be the way it is.",
-      footnotes: [
-        { word: "boasting", meaning: "bragging; talking proudly about yourself" },
-        { word: "shrieking", meaning: "making a loud, high scream" }
-      ],
-      paragraphs: [
-        "In the first days of the world, every tree on the ridge wore a coat of green leaves, and every tree kept it all year long.",
-        "Oak had the widest coat and never stopped boasting about it. Maple had the reddest and would turn slowly in the wind so everyone could see. Birch had the finest coat of all, thin and silver-edged, and Birch would not let a single bird land on her in case a claw pulled a thread.",
-        "The three of them had a way of standing so the path would see them first. It was the only thing they ever practiced.",
-        "Cedar's coat was plain. It was dark and narrow and sharp-smelling, and nobody on the ridge said one word about it, which suited Cedar, who did not talk much anyway.",
-        "Then North Wind came down off the mountain for the first time.",
-        "Nothing on the ridge had a name for him yet. The birds would have one by morning.",
-        "He came shrieking through the ridge and he was so cold that the river stopped in the middle of moving. Every small bird on the ridge went looking for shelter.",
-        "They asked Oak first, because Oak's coat was the widest.",
-        "\"Certainly not,\" said Oak. \"You will bend my branches out of shape.\"",
-        "They asked Maple, who was busy turning.",
-        "\"Come back when the wind dies down,\" Maple said. \"You will spoil how I look from the path.\"",
-        "They asked Birch, and Birch did not even answer. She only pulled her fine silver coat a little tighter.",
-        "The birds were very small and the wind was getting worse. One wren could no longer hold on to the branch she was standing on.",
-        "\"Here,\" said Cedar.",
-        "That was the whole sentence. Cedar bent her stiff dark branches down until they made a low room near the trunk, out of the wind, and the birds went into it — the wren first, then all the others, until Cedar was full of birds from root to crown.",
-        "The wren stopped shaking somewhere in the middle of the night.",
-        "North Wind saw this and came back for Cedar on purpose.",
-        "He blew at her for three days. He tore at her branches and shouted that she was plain, and stiff, and stupid, and that she would be bare by morning.",
-        "Cedar did not argue with him. Arguing would have meant opening the low room, and there were birds in it.",
-        "She only bent lower and held on.",
-        "Her branches never did straighten out. You can still see it in the shape of her.",
-        "On the fourth morning North Wind gave up and went back to the mountain, and what he left behind him was a ridge of bare gray trees. Oak had lost the widest coat. Maple had lost the reddest. Birch's fine silver coat lay in a ring around her feet.",
-        "Only Cedar was still green, because the wind had never once found a way in.",
-        "And that is why, when the cold comes down off the mountain and every other tree on the ridge stands bare, the cedar keeps her green coat — and why, if you stand close to her in winter, you can hear the birds inside."
-      ]
+     "word": "thicket",
+     "meaning": "a group of bushes or small trees growing close together",
+     "at": 4
     }
-  ],
-
-  items: [
-
-    /* ── PASSAGE 1 · items 1–4 ── */
-
-    // Item 1 — evidence-selection MC
-    { id: "B01", p: 0, longChoices: true,
-      q: "Which detail from the passage **best** supports the idea that Beatriz learns from what went wrong at the car wash?",
-      choices: [
-        "\"'Next week,' she whispered to me, 'a bake sale. Flat ground. I already have the system.'\"",
-        "\"I have learned to ask exactly one question, which is: how much of this is going to happen to me?\"",
-        "\"'A car wash,' she said at recess, and unfolded a piece of paper on the blacktop. There was a drawing on it. There were arrows.\"",
-        "\"We got eleven cars. Fifty-five dollars. Beatriz counted it twice on the curb with her shoes soaked through.\""
+   ],
+   "credit": "Written for this practice test."
+  }
+ ],
+ "items": [
+  {
+   "id": "B01",
+   "n": 1,
+   "p": 0,
+   "type": "mc",
+   "q": "Which detail from the passage **best** supports the conclusion that Otis is not sure Juniper's plan will work?",
+   "choices": [
+    "\"He is going to love this,\" she declared, placing Noodle gently at the starting line. / I held up her mom's phone and pressed the record button.",
+    "\"Does Noodle want to do something amazing?\" I asked. Noodle mostly enjoys chewing hay and staring at the wall. / \"Everyone wants to do something amazing,\" she said.",
+    "We lay flat on the carpet and peered under the couch. / There was a sock, a crayon, and a lot of dust. / There was no Noodle.",
+    "\"Juniper,\" I said, \"get the carrots out of the refrigerator. Not one carrot. The whole bag.\" / She looked puzzled, but she did it."
+   ],
+   "answer": "\"Does Noodle want to do something amazing?\" I asked. Noodle mostly enjoys chewing hay and staring at the wall. / \"Everyone wants to do something amazing,\" she said.",
+   "why": {
+    "\"He is going to love this,\" she declared, placing Noodle gently at the starting line. / I held up her mom's phone and pressed the record button.": "This is true, but it shows Otis helping to film. It does not prove what he thinks of the plan.",
+    "\"Does Noodle want to do something amazing?\" I asked. Noodle mostly enjoys chewing hay and staring at the wall. / \"Everyone wants to do something amazing,\" she said.": "Yes! Otis asks if Noodle even wants to do this. He knows Noodle mostly chews hay and stares at the wall. He is not sure the plan will work.",
+    "We lay flat on the carpet and peered under the couch. / There was a sock, a crayon, and a lot of dust. / There was no Noodle.": "This is true, but it happens after Noodle runs away. It tells where they looked. It does not prove what Otis thought of the plan.",
+    "\"Juniper,\" I said, \"get the carrots out of the refrigerator. Not one carrot. The whole bag.\" / She looked puzzled, but she did it.": "This is true, but it shows Otis's idea for finding Noodle. It does not prove what he thought of the obstacle course."
+   }
+  },
+  {
+   "id": "B02",
+   "n": 2,
+   "p": 0,
+   "type": "ebsr",
+   "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+   "partA": {
+    "q": "Which sentence **best** describes the theme of the passage?",
+    "choices": [
+     "It is fun to make videos to share with your class.",
+     "It is smart to stop and think when something goes wrong.",
+     "It is important to keep class pets in their cages.",
+     "It is kind to let your friends borrow your pets."
+    ],
+    "answer": "It is smart to stop and think when something goes wrong.",
+    "why": {
+     "It is fun to make videos to share with your class.": "The class enjoys the video, but that is not the lesson Otis learns.",
+     "It is smart to stop and think when something goes wrong.": "Yes! The theme is the lesson a character learns that we can learn too. Running around did not find Noodle. Stopping to think did. Answer first. Then find the proof.",
+     "It is important to keep class pets in their cages.": "Noodle does get loose, but the story never says this is the lesson.",
+     "It is kind to let your friends borrow your pets.": "Noodle is a class pet, and nobody borrows him from a friend. This is not the lesson."
+    }
+   },
+   "partB": {
+    "q": "Which detail from the passage **best** supports your answer in part A?",
+    "choices": [
+     "We even played a video of other guinea pigs, hoping Noodle would want to meet them.",
+     "So I made myself stand still in the hallway and think about everything our teacher had taught us about guinea pigs.",
+     "There was a bridge of library books and a twisting maze of shoe boxes held together with an enormous amount of tape.",
+     "The whole class laughed so hard that our teacher had to wipe her eyes."
+    ],
+    "answer": "So I made myself stand still in the hallway and think about everything our teacher had taught us about guinea pigs.",
+    "why": {
+     "We even played a video of other guinea pigs, hoping Noodle would want to meet them.": "This is true, but this idea did not work. It does not show the lesson.",
+     "So I made myself stand still in the hallway and think about everything our teacher had taught us about guinea pigs.": "Yes! Otis stops running and thinks. Right after that, he remembers how to find Noodle. Part B is your Detail. It proves your Part A answer.",
+     "There was a bridge of library books and a twisting maze of shoe boxes held together with an enormous amount of tape.": "This is a detail about the obstacle course. It does not show a lesson.",
+     "The whole class laughed so hard that our teacher had to wipe her eyes.": "This shows the class liked the video. It does not show what Otis learned."
+    }
+   }
+  },
+  {
+   "id": "B03",
+   "n": 3,
+   "p": 0,
+   "type": "ebsr",
+   "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+   "partA": {
+    "lead": "Read the sentence from the passage.",
+    "quote": "Juniper called it a \"simple\" obstacle course.",
+    "q": "What did the author **most likely** mean by including quotation marks around the word \"simple\"?",
+    "choices": [
+     "To show that the obstacle course was not simple at all.",
+     "To suggest that Noodle could finish the course very quickly.",
+     "To hint that Juniper thought the course was boring.",
+     "To imply that the course was built from plain, simple things."
+    ],
+    "answer": "To show that the obstacle course was not simple at all.",
+    "why": {
+     "To show that the obstacle course was not simple at all.": "Yes! Juniper called it simple, but the quotation marks tell us it was really big and complicated. Answer first. Then find the proof.",
+     "To suggest that Noodle could finish the course very quickly.": "Noodle never finishes the course. He runs away.",
+     "To hint that Juniper thought the course was boring.": "Juniper is excited about the course. Nothing shows she thinks it is boring.",
+     "To imply that the course was built from plain, simple things.": "The course is made from things like tubes and boxes, but that is not what the quotation marks show."
+    }
+   },
+   "partB": {
+    "q": "Which detail from the passage **best** supports your answer in part A?",
+    "choices": [
+     "There were tunnels made from paper towel tubes and a ramp made from a cutting board.",
+     "By ten o'clock on Saturday morning, it stretched across her entire living room.",
+     "\"He is going to love this,\" she declared, placing Noodle gently at the starting line.",
+     "Then he turned around, squeezed through a gap between two shoe boxes, and scurried under the couch faster than I had ever seen him move."
+    ],
+    "answer": "By ten o'clock on Saturday morning, it stretched across her entire living room.",
+    "why": {
+     "There were tunnels made from paper towel tubes and a ramp made from a cutting board.": "This tells what two parts were made of. It does not show how huge the whole course was.",
+     "By ten o'clock on Saturday morning, it stretched across her entire living room.": "Yes! A course that fills a whole living room is not simple. Part B is your Detail. It proves your Part A answer.",
+     "\"He is going to love this,\" she declared, placing Noodle gently at the starting line.": "This shows Juniper is excited. It does not show the course was not simple.",
+     "Then he turned around, squeezed through a gap between two shoe boxes, and scurried under the couch faster than I had ever seen him move.": "This tells how Noodle got away. It does not show how big the course was."
+    }
+   }
+  },
+  {
+   "id": "B04",
+   "n": 4,
+   "p": 0,
+   "type": "ebsr",
+   "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+   "partA": {
+    "q": "Which of these inferences about Juniper is supported by the passage?",
+    "choices": [
+     "Juniper is angry with Otis for letting Noodle run away.",
+     "Juniper thinks the class will not like her report.",
+     "Juniper is afraid that Noodle might be gone for good.",
+     "Juniper wants to keep Noodle at her house forever."
+    ],
+    "answer": "Juniper is afraid that Noodle might be gone for good.",
+    "why": {
+     "Juniper is angry with Otis for letting Noodle run away.": "Juniper is grumpy when Otis jokes, but nothing says she blames him.",
+     "Juniper thinks the class will not like her report.": "Nothing shows she worries about the report.",
+     "Juniper is afraid that Noodle might be gone for good.": "Yes! Look at what Juniper says and does. She whispers, stares at the door, and her voice wobbles. Answer first. Then find the proof.",
+     "Juniper wants to keep Noodle at her house forever.": "The passage never says she wants to keep Noodle."
+    }
+   },
+   "partB": {
+    "q": "Which sentence from the passage **best** supports your answer in part A?",
+    "choices": [
+     "\"What if he got outside?\" Juniper whispered, staring at the front door.",
+     "\"Otis, this weekend Noodle is going to do something amazing,\" she announced.",
+     "At the finish line, Juniper had arranged a single piece of lettuce on a tiny pillow, like a trophy.",
+     "She described the tunnels, the ramp, and the great escape."
+    ],
+    "answer": "\"What if he got outside?\" Juniper whispered, staring at the front door.",
+    "why": {
+     "\"What if he got outside?\" Juniper whispered, staring at the front door.": "Yes! Juniper is scared that Noodle is outside and lost. Part B is your Detail. It proves your Part A answer.",
+     "\"Otis, this weekend Noodle is going to do something amazing,\" she announced.": "This shows Juniper is excited before Noodle runs away. It does not show she is afraid.",
+     "At the finish line, Juniper had arranged a single piece of lettuce on a tiny pillow, like a trophy.": "This shows Juniper planning the course. It does not show she is afraid.",
+     "She described the tunnels, the ramp, and the great escape.": "This happens on Monday, when Noodle is safe. It does not show she is afraid."
+    }
+   }
+  },
+  {
+   "id": "B05",
+   "n": 5,
+   "p": 1,
+   "type": "ebsr",
+   "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+   "partA": {
+    "q": "What inference can be made about Ezra after Della teaches him the cheer?",
+    "choices": [
+     "He decides that he would rather watch the games from the bleachers.",
+     "He is worried that he will forget the words during the game.",
+     "He feels like a true member of the team instead of a stranger.",
+     "He is upset because the Hornets lose the game four to two."
+    ],
+    "answer": "He feels like a true member of the team instead of a stranger.",
+    "why": {
+     "He decides that he would rather watch the games from the bleachers.": "Ezra stands in the circle with the team on Saturday. Nothing shows he wants to go back to the bleachers.",
+     "He is worried that he will forget the words during the game.": "His heart pounds, but the story never says he is afraid of forgetting the words. Look at what he does once the cheer starts.",
+     "He feels like a true member of the team instead of a stranger.": "Yes! Before, the Hornets seemed like strangers. Now Ezra shouts every word with them and calls them his teammates. Answer first. Then find the proof.",
+     "He is upset because the Hornets lose the game four to two.": "The passage says losing did not matter to him."
+    }
+   },
+   "partB": {
+    "q": "Which sentence from the passage **best** supports your answer in part A?",
+    "choices": [
+     "Afterward, I sat on the bench and untied my cleats very slowly.",
+     "Then I opened my mouth and shouted every single word along with my teammates.",
+     "Her dad honked twice from the parking lot, but Della just waved at him to wait.",
+     "On Saturday, the team gathered before the game, and my heart was pounding like a drum."
+    ],
+    "answer": "Then I opened my mouth and shouted every single word along with my teammates.",
+    "why": {
+     "Afterward, I sat on the bench and untied my cleats very slowly.": "This happens before Della helps him. It shows how Ezra felt when he did not know the cheer.",
+     "Then I opened my mouth and shouted every single word along with my teammates.": "Yes! He no longer mumbles at the edge. He shouts every word, and he calls the Hornets his teammates. Part B is your Detail. It proves your Part A answer.",
+     "Her dad honked twice from the parking lot, but Della just waved at him to wait.": "This tells about Della and her dad. It does not show how Ezra feels about the team.",
+     "On Saturday, the team gathered before the game, and my heart was pounding like a drum.": "This is true, but it shows he is nervous before the cheer. It does not prove how he feels about the team."
+    }
+   }
+  },
+  {
+   "id": "B06",
+   "n": 6,
+   "p": 1,
+   "type": "mc",
+   "q": "Which detail from the passage **best** supports the idea that Della is determined to help Ezra learn the cheer?",
+   "choices": [
+    "\"You were mumbling the whole time.\"",
+    "She was our goalie.",
+    "\"We'll practice until you know it.\"",
+    "\"Now you're officially a Hornet.\""
+   ],
+   "answer": "\"We'll practice until you know it.\"",
+   "why": {
+    "\"You were mumbling the whole time.\"": "This shows Della noticed Ezra mumbling. It is true, but it does not prove she is set on helping him.",
+    "She was our goalie.": "This tells what Della plays on the team. It does not show anything about helping Ezra.",
+    "\"We'll practice until you know it.\"": "Yes! Della promises they will keep going until he knows the cheer. She will not give up.",
+    "\"Now you're officially a Hornet.\"": "Della says this after Ezra has learned the cheer. It shows she welcomes him, but it does not prove she was determined to teach him."
+   }
+  },
+  {
+   "id": "B07",
+   "n": 7,
+   "p": 1,
+   "type": "mc",
+   "lead": "Read the paragraph.",
+   "box": "At my first practice, I stood at the edge of the huddle. I mumbled the parts I could guess. I clapped a second too late. My face burned. Nobody said anything mean. Nobody needed to. I felt like a visitor wearing somebody else's uniform.",
+   "q": "What is the main idea of the paragraph?",
+   "choices": [
+    "Ezra thinks his teammates are being mean to him.",
+    "Ezra is trying his best to learn every clap.",
+    "Ezra feels embarrassed and out of place at practice.",
+    "Ezra claps a little later than everyone else."
+   ],
+   "answer": "Ezra feels embarrassed and out of place at practice.",
+   "why": {
+    "Ezra thinks his teammates are being mean to him.": "The paragraph says nobody said anything mean. The bad feeling comes from inside Ezra.",
+    "Ezra is trying his best to learn every clap.": "Ezra only guesses at the words. Nothing in the paragraph says he is working hard to learn them yet.",
+    "Ezra feels embarrassed and out of place at practice.": "Yes! Every sentence shows it: he mumbles, he claps late, his face burns, and he feels like a visitor.",
+    "Ezra claps a little later than everyone else.": "This is one detail. The main idea tells what the whole paragraph is about."
+   }
+  },
+  {
+   "id": "B08",
+   "n": 8,
+   "p": 2,
+   "type": "mc",
+   "q": "The reader can infer that Raccoon has a patient nature. Which detail from the passage **best** supports this inference?",
+   "choices": [
+    "Raccoon was taking a nap in his tree when Porcupine hugged him one day.",
+    "Raccoon spoke gently to Porcupine, even after her hug made him fall from his tree.",
+    "Raccoon jumped out of Porcupine's way after she came back covered in sharp new quills.",
+    "Raccoon glanced at the other animals in surprise when Porcupine asked to sit down."
+   ],
+   "answer": "Raccoon spoke gently to Porcupine, even after her hug made him fall from his tree.",
+   "why": {
+    "Raccoon was taking a nap in his tree when Porcupine hugged him one day.": "This is true, but it only tells where Raccoon was. It does not show how he acted afterward.",
+    "Raccoon spoke gently to Porcupine, even after her hug made him fall from his tree.": "Yes! Porcupine's hug made Raccoon tumble out of his tree, but he stayed calm and kind when he talked to her. That proves he is patient.",
+    "Raccoon jumped out of Porcupine's way after she came back covered in sharp new quills.": "This shows Raccoon did not want to be poked. It does not prove he is patient.",
+    "Raccoon glanced at the other animals in surprise when Porcupine asked to sit down.": "This is true, but being surprised does not prove that Raccoon is patient."
+   }
+  },
+  {
+   "id": "B09",
+   "n": 9,
+   "p": 2,
+   "type": "ebsr",
+   "intro": "The following question has two parts. First, answer part A. Then, answer part B.",
+   "partA": {
+    "q": "Which sentence **best** describes the theme of the text?",
+    "choices": [
+     "Soft things are better than sharp things.",
+     "Everyone needs a hug now and then.",
+     "Caring for friends means listening to them.",
+     "A true friend never needs to ask first."
+    ],
+    "answer": "Caring for friends means listening to them.",
+    "why": {
+     "Soft things are better than sharp things.": "The story never says one is better. Even when her coat was soft, her hugs still bothered her friends.",
+     "Everyone needs a hug now and then.": "The story shows that not every friend wants a hug every time. So this is not the lesson.",
+     "Caring for friends means listening to them.": "Yes! Porcupine learns to ask her friends what they want and to give them room. The theme is the lesson a character learns that we can learn too.",
+     "A true friend never needs to ask first.": "This is the opposite of what Porcupine learns. At the end, she always asks before she comes near."
+    }
+   },
+   "partB": {
+    "q": "Which sentence from the passage **best** supports your answer in part A?",
+    "choices": [
+     "She hugged Squirrel while he was counting his acorns, and the acorns scattered in every direction.",
+     "Deer was so startled that she leaped across the stream and bounded into the woods.",
+     "When she finally crawled out, hundreds of sharp spines were stuck in her soft fur.",
+     "From that day on, Porcupine asked before she came near anyone, and she always left plenty of room."
+    ],
+    "answer": "From that day on, Porcupine asked before she came near anyone, and she always left plenty of room.",
+    "why": {
+     "She hugged Squirrel while he was counting his acorns, and the acorns scattered in every direction.": "This shows a problem Porcupine's hugs caused. It does not show the lesson she learned.",
+     "Deer was so startled that she leaped across the stream and bounded into the woods.": "This tells how Deer got away. It does not show the lesson.",
+     "When she finally crawled out, hundreds of sharp spines were stuck in her soft fur.": "This tells how Porcupine got her spines. It does not show what she learned.",
+     "From that day on, Porcupine asked before she came near anyone, and she always left plenty of room.": "Yes! Porcupine now listens to what her friends want. Part B is your Detail. It proves your Part A answer."
+    }
+   }
+  },
+  {
+   "id": "B10",
+   "n": 10,
+   "p": 2,
+   "type": "ebsr",
+   "hot": true,
+   "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+   "partA": {
+    "q": "Click on the statement that **best** provides a conclusion that can be drawn about Porcupine.",
+    "choices": [
+     "Porcupine realizes that her hugs bothered her friends all along.",
+     "Porcupine is angry at her friends for running away from her.",
+     "Porcupine thinks that Deer pushed her into the thorns on purpose.",
+     "Porcupine decides that she would rather live alone than with friends."
+    ],
+    "answer": "Porcupine realizes that her hugs bothered her friends all along.",
+    "why": {
+     "Porcupine realizes that her hugs bothered her friends all along.": "Yes! Porcupine sees that her hugs hurt her friends even before she had quills. Answer first. Then find the proof.",
+     "Porcupine is angry at her friends for running away from her.": "Porcupine feels lonely and sad, but the passage never shows her angry at her friends.",
+     "Porcupine thinks that Deer pushed her into the thorns on purpose.": "Porcupine rolled into the thorns because she could not stop in time. Deer did not push her.",
+     "Porcupine decides that she would rather live alone than with friends.": "At the end, Porcupine asks to sit with her friends. She does not want to be alone."
+    }
+   },
+   "partB": {
+    "q": "Click the sentence from the passage that **best** supports your answer in part A. Choose **one** answer.",
+    "excerptAt": 10,
+    "excerpt": [
+     [
+      [
+       0
+      ]
+     ],
+     [
+      [
+       1
       ],
-      answer: "\"'Next week,' she whispered to me, 'a bake sale. Flat ground. I already have the system.'\"",
-      explanation: "The car wash went wrong because the driveway was on a hill, and the soapy water ran down the street. Her next plan is on flat ground, so she has learned something about hills. The line about one question is Jonah talking about what he has learned. The car wash drawing is her plan before anything went wrong, and the money count tells how the day ended. None of them shows Beatriz learning from the hill." },
-
-    // Item 2 — EBSR: theme + supporting detail
-    { id: "B02", p: 0, type: "ebsr",
-      partA: {
-        q: "What is a theme of the passage?",
-        choices: [
-          "It is important to remember that being sure of a plan is not the same as having a plan that works.",
-          "It is important to raise money for a class pet, even if it takes many weekends to do it.",
-          "It is important to never try something new when there is any chance that it might fail.",
-          "It is important to have a friend who will always talk you out of your bad ideas."
-        ],
-        answer: "It is important to remember that being sure of a plan is not the same as having a plan that works.",
-        explanation: "Ms. Reyes says it almost word for word: \"a good plan and a good idea are not the same thing.\" Beatriz is completely sure, calls it a system, and the water still goes down Ellis Street. Jonah never does talk her out of it. And the story is not warning you off new ideas — Beatriz starts a new one in the last line." },
-      partB: {
-        q: "Which detail from the passage **best** supports the answer in Part A?",
-        longChoices: true,
-        choices: [
-          "\"'The water,' she said, 'is going to go DOWN. That is what water does. That is why it is a system.'\"",
-          "\"We hung a bedsheet sign on the mailbox.\"",
-          "\"Mrs. Nakamura came out onto her porch three houses down and looked at the bubbles going by her mailbox.\"",
-          "\"Beatriz counted it twice on the curb with her shoes soaked through.\""
-        ],
-        answer: "\"'The water,' she said, 'is going to go DOWN. That is what water does. That is why it is a system.'\"",
-        explanation: "Here is the confidence and the flaw in the same breath. She is completely sure, and the very thing she is sure about — water running downhill — is what wrecks the car wash. The sign, the neighbor, and the soaked shoes show what happened, not the idea behind it." } },
-
-    // Item 3 — EBSR: author's craft (quotation marks = irony) + detail
-    { id: "B03", p: 0, type: "ebsr",
-      partA: {
-        q: "Read this sentence from the passage: \"Beatriz had two buckets, four sponges, a hose, and what she called a 'waterproof' plan.\" Why does the author put quotation marks around the word waterproof?",
-        choices: [
-          "To show that the plan was the opposite of waterproof",
-          "To show that Beatriz invented the word herself",
-          "To show that Jonah could not remember Beatriz's exact words",
-          "To show that the plan was the most important part of the system"
-        ],
-        answer: "To show that the plan was the opposite of waterproof",
-        explanation: "The quotation marks mean the narrator does not believe the word. He hands it back to you, and in the very next sentence he tells you the plan was written in marker on a paper towel — which is about the least waterproof thing there is. That is the joke." },
-      partB: {
-        q: "Which detail from the passage **best** supports the answer in Part A?",
-        longChoices: true,
-        choices: [
-          "\"It turned out she had written the plan in marker on a paper towel.\"",
-          "\"The first three cars went great.\"",
-          "\"The fourth car was Mr. Pilar's minivan, and Mr. Pilar likes things clean, so Beatriz turned the hose all the way up.\"",
-          "\"Beatriz always has a system.\""
-        ],
-        answer: "\"It turned out she had written the plan in marker on a paper towel.\"",
-        explanation: "This is the part that proves the word was not true. Marker on a paper towel is destroyed by water, so calling the plan waterproof is exactly backwards — and the author lets you notice that yourself." } },
-
-    // Item 4 — EBSR: character inference + supporting sentence
-    { id: "B04", p: 0, type: "ebsr",
-      partA: {
-        q: "Based on the passage, how are Jonah and Beatriz different?",
-        choices: [
-          "Jonah notices the problem ahead of time, while Beatriz trusts the plan even after Jonah warns her.",
-          "Jonah wants to help the class turtle, while Beatriz only wants attention.",
-          "Jonah works hard at the car wash, while Beatriz gives up when it goes wrong.",
-          "Jonah is angry at Beatriz by the end, while Beatriz does not notice."
-        ],
-        answer: "Jonah notices the problem ahead of time, while Beatriz trusts the plan even after Jonah warns her.",
-        explanation: "As soon as Jonah hears the plan, he points out that the driveway is on a hill, and on Friday he goes and looks at it. Beatriz answers that the hill is the whole system. Beatriz never gives up — she counts the money and starts planning a bake sale — and Jonah is not angry; he is still listening to her at the end." },
-      partB: {
-        q: "Which sentence from the passage **best** supports the answer in Part A?",
-        longChoices: true,
-        choices: [
-          "\"'Beatriz, your uncle's driveway is on a hill.'\"",
-          "\"There was a drawing on it. There were arrows.\"",
-          "\"Beatriz ran down the hill after the sponges.\"",
-          "\"On Monday Ms. Reyes read Mrs. Nakamura's email out loud to the whole class, the part where she said she had never once seen a parade on Ellis Street before and hoped there would be another.\""
-        ],
-        answer: "\"'Beatriz, your uncle's driveway is on a hill.'\"",
-        explanation: "This is Jonah seeing the problem the moment he hears the plan, before the car wash ever starts. Beatriz hears the warning, taps her arrows, and keeps going. The other choices describe the plan, the mess, or what happened on Monday." } },
-
-    /* ── PASSAGE 2 · items 5–7 ── */
-
-    // Item 5 — EBSR: feeling change + supporting sentence
-    { id: "B05", p: 1, type: "ebsr",
-      partA: {
-        q: "How does the narrator feel about band by the end of the passage?",
-        choices: [
-          "The narrator is still a little disappointed about second chair, but band has become something worth looking forward to.",
-          "The narrator has decided that being first chair never really mattered, not even back in Cranston.",
-          "The narrator is angry that Mr. Duarte did not move anyone to a new chair after the November test.",
-          "The narrator plans to quit band over Thanksgiving break and join a different club after that."
-        ],
-        answer: "The narrator is still a little disappointed about second chair, but band has become something worth looking forward to.",
-        explanation: "Both parts have to fit. The narrator says, \"I thought I would mind more than I did\" — so the chair still matters a little. But what really bothers the narrator walking out is that there will be no rehearsal over break. That is the change. Nothing in the passage shows the narrator blaming Mr. Duarte or thinking about quitting." },
-      partB: {
-        q: "Which sentence from the passage **best** supports the answer in Part A?",
-        longChoices: true,
-        choices: [
-          "\"What I minded, walking out of the band room, was that I only had two more days until Thanksgiving break, when there would be no rehearsal at all.\"",
-          "\"For three weeks I did not talk to anybody in band. I came in, I assembled my clarinet, I played the notes on the page, I took it apart, I left.\"",
-          "\"In November Mr. Duarte did the chair test. Hana stayed first. I stayed second.\"",
-          "\"Mine came out fine. Fine is a word I have used a lot since we moved.\""
-        ],
-        answer: "\"What I minded, walking out of the band room, was that I only had two more days until Thanksgiving break, when there would be no rehearsal at all.\"",
-        explanation: "Wanting more rehearsal is the proof that the narrator's feeling changed. A few weeks earlier, the narrator came in, played, and left without speaking to anyone. The chair test only tells you what happened, not how the narrator feels, and the other two sentences describe how the narrator felt before Hana turned around." } },
-
-    // Item 6 — evidence-selection MC, dialogue lines (owning a mistake)
-    { id: "B06", p: 1, longChoices: true,
-      q: "Which detail from the passage **best** supports the idea that Hana is honest about her own mistakes?",
-      choices: [
-        "\"'Wait. What was the fingering your teacher taught you for high C? Because Mr. Duarte's makes my hand cramp and I've been doing it wrong for a year, I think.'\"",
-        "\"'Where did you move from?' … 'Did you have band there?' … 'What were you?'\"",
-        "\"Hana did not say oh. She did not say that's cool and turn back around.\"",
-        "\"At rehearsal the next week she scooted her chair over about four inches so our music stands lined up, which is a small thing and is also not a small thing.\""
+      "This time, she stopped a few steps away and smiled."
+     ],
+     [
+      "\"Good morning,\" she said. \"I would like to sit with you. May I come a little closer?\""
+     ],
+     [
+      [
+       2
       ],
-      answer: "\"'Wait. What was the fingering your teacher taught you for high C? Because Mr. Duarte's makes my hand cramp and I've been doing it wrong for a year, I think.'\"",
-      explanation: "Hana is first chair, but she tells the narrator that she has been playing high C the wrong way for a year. She says her mistake out loud instead of pretending she already knows. Her questions about where the narrator moved from show she is interested, not turning back around shows she is paying attention, and scooting her chair over is a kind thing to do. None of them is about a mistake." },
-
-    // Item 7 — main idea of ONE re-shown paragraph
-    { id: "B07", p: 1,
-      q: "Read this paragraph from the passage again. What is the main idea of the paragraph?",
-      excerpt: [
-        "I did not want to say it. Saying it out loud in this room, in this chair, felt like bragging about a house I did not live in anymore."
-      ],
-      choices: [
-        "The narrator's old success feels embarrassing to mention because it no longer counts here.",
-        "The narrator is afraid Hana will not believe the story about being first chair.",
-        "The narrator misses the house the family lived in before the move.",
-        "The narrator thinks bragging is wrong and tries never to do it."
-      ],
-      answer: "The narrator's old success feels embarrassing to mention because it no longer counts here.",
-      explanation: "The house is a comparison, not a real house. Being first chair is like a home the narrator does not live in anymore. The paragraph is about why it feels wrong to claim it in this room, in this chair. Nothing says the narrator doubts that Hana will believe it, or has a rule against bragging." },
-
-    /* ── PASSAGE 3 · items 8–10 ── */
-
-    // Item 8 — evidence MC with PARAPHRASED options (determination)
-    { id: "B08", p: 2,
-      q: "Which detail from the passage **best** supports the idea that Cedar is determined?",
-      choices: [
-        "She holds her branches down over the birds for three days while North Wind tears at her.",
-        "She says only one word, \"Here,\" when the small birds come looking for a place out of the wind.",
-        "Her coat is plain, dark, and narrow, and nobody on the ridge ever says one word about it.",
-        "She is the only tree on the ridge that is still green when North Wind goes back to the mountain."
-      ],
-      answer: "She holds her branches down over the birds for three days while North Wind tears at her.",
-      explanation: "Determined means you keep going and do not give up. Cedar holds on for three days while North Wind tears at her, and she never lets go. Saying only one word shows she is quiet, her plain coat is just a description, and still being green is how things look at the end, not something she does. None of them shows her refusing to give up." },
-
-    // Item 9 — EBSR: theme + supporting sentence
-    { id: "B09", p: 2, type: "ebsr",
-      partA: {
-        q: "What is a theme of the passage?",
-        choices: [
-          "It is important to protect others, even when doing it costs you something.",
-          "It is important to be proud of the way you look.",
-          "It is important to ask for help before a storm arrives.",
-          "It is important to forgive those who refuse to help you."
-        ],
-        answer: "It is important to protect others, even when doing it costs you something.",
-        explanation: "Cedar takes in the birds and then takes three days of North Wind for it. The trees who cared about how they looked lost everything. Nobody in the story forgives Oak, Maple, or Birch, and the birds do ask for help — they are simply turned down three times." },
-      partB: {
-        q: "Which sentence from the passage **best** supports the answer in Part A?",
-        longChoices: true,
-        choices: [
-          "\"Her branches never did straighten out. You can still see it in the shape of her.\"",
-          "\"Cedar's coat was plain. It was dark and narrow and sharp-smelling, and nobody on the ridge said one word about it, which suited Cedar, who did not talk much anyway.\"",
-          "\"He came shrieking through the ridge and he was so cold that the river stopped in the middle of moving.\"",
-          "\"Birch's fine silver coat lay in a ring around her feet.\""
-        ],
-        answer: "\"Her branches never did straighten out. You can still see it in the shape of her.\"",
-        explanation: "Cedar bent her branches down to make a low room for the birds, and she held them there for three days of wind. This sentence shows what that cost her: her branches never straightened out again. She kept the birds safe, and she paid for it. Birch lost her coat too, but Birch never protected anyone, so her loss does not show the cost of helping others. The other two sentences tell about Cedar's plain coat and how cold the wind was." } },
-
-    // Item 10 — EBSR: conclusion + supporting sentence, over a re-shown excerpt
-    { id: "B10", p: 2, type: "ebsr", hot: true,
-      excerpt: [
-        "\"Certainly not,\" said Oak. \"You will bend my branches out of shape.\"",
-        "They asked Maple, who was busy turning.",
-        "\"Come back when the wind dies down,\" Maple said. \"You will spoil how I look from the path.\"",
-        "They asked Birch, and Birch did not even answer. She only pulled her fine silver coat a little tighter."
-      ],
-      partA: {
-        q: "Read the four paragraphs above again. Click on the statement that **best** provides a conclusion that can be drawn from them.",
-        choices: [
-          "Maple tells the birds to come back later, but by then they will not need shelter.",
-          "Oak turns the birds away because his branches are too weak to hold so many of them.",
-          "Birch does not answer the birds because the wind is too loud for her to hear them.",
-          "Maple asks the birds to wait because she plans to make room for them very soon."
-        ],
-        answer: "Maple tells the birds to come back later, but by then they will not need shelter.",
-        explanation: "Maple tells the birds to come back when the wind dies down, which means when the wind gets calm. But the birds need shelter while the wind is blowing. Once it dies down, they will not need her, so her answer is really a no. Oak worries about the shape of his branches, not that they are weak. Nothing says Birch cannot hear. And Maple worries about how she looks from the path, so she is not planning to make room for anyone." },
-      partB: {
-        q: "Click the sentence from the paragraphs above that **best** supports the answer in Part A.",
-        paras: [
-          ["\"Certainly not,\" said Oak.",
-           "\"You will bend my branches out of shape.\""],
-          ["They asked Maple, who was busy turning."],
-          ["\"Come back when the wind dies down,\" Maple said.",
-           "\"You will spoil how I look from the path.\""],
-          ["They asked Birch, and Birch did not even answer.",
-           "She only pulled her fine silver coat a little tighter."]
-        ],
-        answer: "\"Come back when the wind dies down,\" Maple said.",
-        explanation: "Maple says this to the birds. The wind dying down is the very time when the birds will not need shelter anymore. So this sentence shows that telling them to come back later is really a no. The sentence after it tells why Maple says no, but not when the birds could come back. The other sentences tell what Oak and Birch do and that Maple was busy turning." } }
-
-  ]
+      "Then Raccoon patted the ground beside him, leaving plenty of space.",
+      [
+       3
+      ]
+     ]
+    ],
+    "choices": [
+     "\"Even when my coat was soft, my hugs sometimes hurt my friends,\" she whispered.",
+     "The next morning, Porcupine walked cautiously to the clearing where her friends were gathered.",
+     "The animals glanced at one another in astonishment.",
+     "\"There is a spot right here,\" he said."
+    ],
+    "answer": "\"Even when my coat was soft, my hugs sometimes hurt my friends,\" she whispered.",
+    "why": {
+     "\"Even when my coat was soft, my hugs sometimes hurt my friends,\" she whispered.": "Yes! Porcupine says her hugs hurt her friends even when her coat was soft. Part B is your Detail. It proves your Part A answer.",
+     "The next morning, Porcupine walked cautiously to the clearing where her friends were gathered.": "This shows Porcupine is careful now. It does not show that she knows her hugs bothered her friends before she had quills.",
+     "The animals glanced at one another in astonishment.": "This shows how the animals felt when she asked. It does not show what Porcupine realized.",
+     "\"There is a spot right here,\" he said.": "These are Raccoon's words. They show he is kind, but they do not show what Porcupine realized."
+    }
+   }
+  }
+ ]
 };

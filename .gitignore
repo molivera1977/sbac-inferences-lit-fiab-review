@@ -2,3 +2,6 @@
 # Ava: the recorder's working copies and the list it recorded (11/16) — the site serves kokoro/, never these
 tools/ava-cache/
 tools/ava-lines.json
+# the drafts' tools hold the real test's numbers and frames — never on the public site
+tools/
+drafts/

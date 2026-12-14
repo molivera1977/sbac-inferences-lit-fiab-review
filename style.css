@@ -1068,3 +1068,56 @@ body.teach-on { padding-bottom: 64px; }
 #excerpt-box.ht-excerpt .ht-sent.selected  { background: #fff59d; box-shadow: 0 2px 0 #f9a825; }
 #excerpt-box.ht-excerpt .ht-sent.correct   { background: #d4edda; box-shadow: 0 2px 0 #28a745; }
 #excerpt-box.ht-excerpt .ht-sent.incorrect { background: #f8d7da; box-shadow: 0 2px 0 #dc3545; text-decoration: line-through; text-decoration-color: #dc3545; }
+
+/* ═══════════════════════════════════════════════════════
+   THE REBUILD (11/20): four parts, the real test's look, feedback after every question
+═══════════════════════════════════════════════════════ */
+/* the four parts on the start screen */
+.start-btn.warm-up-btn { background: #e67e22; box-shadow: 0 5px 0 #a04000; }
+.start-btn.warm-up-btn:hover { box-shadow: 0 8px 0 #a04000; }
+.start-btn.review-btn { background: #2e86c1; box-shadow: 0 5px 0 #1f618d; }
+.start-btn.review-btn:hover { box-shadow: 0 8px 0 #1f618d; }
+.form-note { margin: 6px 0 0; text-align: center; font-size: 0.95rem; color: #555; }
+.t-h-note { font-weight: 400; font-size: 0.85rem; color: #666; }
+.final-next { text-align: center; font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 0 0 10px; }
+
+/* the story: passage 3's italic genre line under the title; the credit line under every story */
+.story-subtitle { font-family: var(--read-font); font-size: 1rem; color: #555; margin: 2px 0 0; text-align: center; }
+.story-scroll .story-subtitle { text-align: left; margin: 0 0 8px; }
+.story-note { display: flex; gap: 10px; align-items: flex-start; }
+.story-credit { font-family: var(--read-font); font-size: 0.85rem; color: #666; margin: 10px 0 4px; }
+
+/* the real test's cue words: bold, lowercase (**best**, **most likely**, **one**) — nothing else in a stem is bold */
+h2#question-text, .ebsr-q, .q-lead { font-weight: 400; }
+strong.cue { font-weight: 800; }
+
+/* "Read the paragraph." / "Read the sentence from the passage." on its own line; the story's words set off below it */
+.question-lead { margin: 0 0 12px; }
+.q-lead { font-size: 1.05rem; color: #2c3e50; margin: 0 0 8px; }
+.q-box, .q-quote {
+  display: flex; gap: 10px; align-items: flex-start;
+  font-family: var(--read-font); font-size: 1rem; line-height: 1.8; color: #2f2a3a;
+  background: #f7f3fd; border-left: 6px solid #9333ea; border-radius: 0 12px 12px 0;
+  padding: 10px 14px; margin: 0 0 12px;
+}
+.ebsr-lead .q-lead { font-size: 1rem; }
+
+/* 💡 the Warm Up's reminder: open from the start, with its own 🔊 */
+#hint-slot:empty { display: none; }
+#hint-slot { margin: 0 0 14px; }
+.hint-box {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 1rem; font-weight: 600; color: #7a4a00; line-height: 1.5;
+  background: #fff8e1; border: 2px solid #f0c14b; border-radius: 10px; padding: 8px 12px; margin: 0 0 12px;
+}
+.hint-box .speak-btn { flex: none; }
+
+/* question 10: only the 4 sentences can be clicked — a dotted line under each says so; the rest is plain text */
+#excerpt-box.ht-excerpt .ht-sent { border-bottom: 2px dotted #14b8a6; }
+#excerpt-box.ht-excerpt .ht-plain { color: #2f2a3a; }
+.ebsr-part #excerpt-box { margin: 4px 0 0; }
+
+/* feedback: one line per part, the Why for the pick, the right answer after a miss */
+.feedback-box .fb-head { margin-bottom: 6px; }
+.feedback-box .fb-part { margin: 6px 0 0; }
+.feedback-box .fb-right { margin-top: 4px; }
