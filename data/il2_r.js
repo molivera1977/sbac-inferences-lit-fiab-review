@@ -1,7 +1,7 @@
-/* SBAC Practice: Make and Support Inferences (Literary) — Review: take 1 and take 2.
+/* SBAC Practice: Make and Support Inferences (Literary) — Practice: take 1 and take 2.
    BUILT from the approved drafts by the site's private build step. Do not edit by hand: the drafts are the
-   source; build again after any change. drafts fingerprint: 88e4c6ae6647 */
-window.FORM_R_V = [
+   source; build again after any change. drafts fingerprint: c4d02146d137 */
+window.IL2_R_V = [
  {
   "passages": [
    {
@@ -94,6 +94,7 @@ window.FORM_R_V = [
     "p": 0,
     "type": "mc",
     "q": "Which detail from the passage **best** supports the conclusion that Silas is very sure of his plan?",
+    "hint": "The idea is that Silas is very sure. Ask: Which lines show that he has no doubt?",
     "choices": [
      "\"Ruby,\" he announced, \"today we build the greatest fort in history. It will be so sturdy that nothing can break it.\" / \"Nothing?\" I asked. / \"Absolutely nothing,\" he insisted.",
      "The deepest snow was in front of our garage, where Dad had shoveled an enormous pile the night before. / So that is where we started.",
@@ -114,6 +115,7 @@ window.FORM_R_V = [
     "p": 0,
     "type": "ebsr",
     "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+    "hint": "Ask: What went wrong with the fort? What did the friends learn from it?",
     "partA": {
      "q": "Which sentence **best** describes the theme of the passage?",
      "choices": [
@@ -153,6 +155,7 @@ window.FORM_R_V = [
     "p": 0,
     "type": "ebsr",
     "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+    "hint": "Look at how Dad acts when he says this. Do his words match what he does?",
     "partA": {
      "lead": "Read the sentence from the passage.",
      "quote": "Dad told us he was \"thrilled\" to see our fort.",
@@ -194,6 +197,7 @@ window.FORM_R_V = [
     "p": 0,
     "type": "ebsr",
     "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+    "hint": "Look at what Silas does after the car gets stuck. Those are your clues.",
     "partA": {
      "q": "Which of these inferences about Silas is supported by the passage?",
      "choices": [
@@ -233,6 +237,7 @@ window.FORM_R_V = [
     "p": 1,
     "type": "ebsr",
     "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+    "hint": "Think about Bea before she talks with Lionel. Then look for clues after. Ask: What changed?",
     "partA": {
      "q": "What inference can be made about Bea after she talks with Lionel in the elevator?",
      "choices": [
@@ -272,6 +277,7 @@ window.FORM_R_V = [
     "p": 1,
     "type": "mc",
     "q": "Which detail from the passage **best** supports the idea that Lionel is happy about hearing Bea's song?",
+    "hint": "Every choice is true. Ask: Which one proves that Lionel is happy about the song?",
     "choices": [
      "\"I hear you practice every night.\"",
      "\"Your song makes my whole day.\"",
@@ -294,6 +300,7 @@ window.FORM_R_V = [
     "lead": "Read the paragraph.",
     "box": "Nobody talked in that elevator. People stared at their phones. Or they watched the numbers over the door. The quietest one of all was the man in the gray hat. He always looked a little grumpy. He kept his eyes on the buttons. He always got off on the ninth floor too. But he never once nodded at me.",
     "q": "What is the main idea of the paragraph?",
+    "hint": "Ask: What are all the sentences about? A choice that tells only one sentence is a detail.",
     "choices": [
      "Bea thinks the man in the gray hat is funny.",
      "Bea likes to watch the numbers over the door.",
@@ -314,6 +321,7 @@ window.FORM_R_V = [
     "p": 2,
     "type": "mc",
     "q": "The reader can infer that Turtle has a lot of wisdom. Which detail from the passage **best** supports this inference?",
+    "hint": "Wisdom means smart thinking about a hard problem. Ask: Which choice shows that?",
     "choices": [
      "Turtle climbed out of the creek one evening while Snail watched him.",
      "Turtle pulled in his head and feet when it started to drizzle.",
@@ -334,6 +342,7 @@ window.FORM_R_V = [
     "p": 2,
     "type": "ebsr",
     "intro": "The following question has two parts. First, answer part A. Then, answer part B.",
+    "hint": "Ask: What was hard for Snail? What did she learn from it?",
     "partA": {
      "q": "Which sentence **best** describes the theme of the text?",
      "choices": [
@@ -374,6 +383,7 @@ window.FORM_R_V = [
     "type": "ebsr",
     "hot": true,
     "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+    "hint": "Think about Snail at the end of the story. Ask: What is different for her now?",
     "partA": {
      "q": "Click on the statement that **best** provides a conclusion that can be drawn about Snail.",
      "choices": [
@@ -519,6 +529,7 @@ window.FORM_R_V = [
     "p": 0,
     "type": "mc",
     "q": "Which detail from the passage **best** supports the conclusion that Mabel and Tobias have different ideas about the costume?",
+    "hint": "Different ideas means they do not agree. Ask: Which lines show what each friend wants?",
     "choices": [
      "He just had to stand in the middle of the stage for twenty minutes while the forest animals chattered around him. / \"It is the most important part,\" Tobias informed me.",
      "\"I could paint a tree on a big piece of cardboard,\" I suggested. / \"Cardboard?\" Tobias looked horrified. \"Mabel, a tree has to look real.\"",
@@ -539,6 +550,7 @@ window.FORM_R_V = [
     "p": 0,
     "type": "ebsr",
     "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+    "hint": "Ask: What happens to Tobias in the play? What can we learn from him?",
     "partA": {
      "q": "Which sentence **best** describes the theme of the passage?",
      "choices": [
@@ -578,6 +590,7 @@ window.FORM_R_V = [
     "p": 0,
     "type": "ebsr",
     "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+    "hint": "Look at what Tobias does when he says this. Do his words match what he does?",
     "partA": {
      "lead": "Read the sentence from the passage.",
      "quote": "Tobias said the costume was \"comfortable.\"",
@@ -619,6 +632,7 @@ window.FORM_R_V = [
     "p": 0,
     "type": "ebsr",
     "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+    "hint": "Look at what Mabel does when the play ends. Ask: What does that show?",
     "partA": {
      "q": "Which of these inferences about Mabel is supported by the passage?",
      "choices": [
@@ -658,6 +672,7 @@ window.FORM_R_V = [
     "p": 1,
     "type": "ebsr",
     "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+    "hint": "Think about Gus before he told Ines. Then look for clues right after. Ask: What changed?",
     "partA": {
      "q": "What inference can be made about Gus after he tells Ines that he cannot swim?",
      "choices": [
@@ -697,6 +712,7 @@ window.FORM_R_V = [
     "p": 1,
     "type": "mc",
     "q": "Which detail from the passage **best** supports the idea that Ines understands how Gus feels about swimming?",
+    "hint": "Ask: Which choice shows that Ines knows what it is like for Gus?",
     "choices": [
      "\"You don't like swimming?\"",
      "\"I couldn't swim until last summer.\"",
@@ -719,6 +735,7 @@ window.FORM_R_V = [
     "lead": "Read the paragraph.",
     "box": "I kicked. Water splashed everywhere. A few kids paddled over to watch. My face got hot. But then one of them grabbed the edge and started kicking too. Then another kid joined. Soon there was a whole row of us, kicking as hard as we could.",
     "q": "What is the main idea of the paragraph?",
+    "hint": "Look at the first part and the last part of the paragraph. Ask: What are all the sentences about?",
     "choices": [
      "Gus gets embarrassed when the kids watch him kick.",
      "Gus splashes water on the kids who swim over.",
@@ -739,6 +756,7 @@ window.FORM_R_V = [
     "p": 2,
     "type": "mc",
     "q": "The reader can infer that Cricket has a thoughtful nature. Which detail from the passage **best** supports this inference?",
+    "hint": "A thoughtful person thinks about others. Ask: Which choice shows that?",
     "choices": [
      "Cricket sat on a tall stem of grass and chirped very loudly.",
      "Cricket rested all day after he began singing at night.",
@@ -759,6 +777,7 @@ window.FORM_R_V = [
     "p": 2,
     "type": "ebsr",
     "intro": "The following question has two parts. First, answer part A. Then, answer part B.",
+    "hint": "Ask: What trouble was there in the meadow? How is it fixed at the end of the story?",
     "partA": {
      "q": "Which sentence **best** describes the theme of the text?",
      "choices": [
@@ -799,6 +818,7 @@ window.FORM_R_V = [
     "type": "ebsr",
     "hot": true,
     "intro": "This question has two parts. First, answer part A. Then, answer part B.",
+    "hint": "Think about what Mother Quail says and does. Ask: How does she feel about Cricket?",
     "partA": {
      "q": "Click on the statement that **best** provides a conclusion that can be drawn about Mother Quail.",
      "choices": [
@@ -858,4 +878,3 @@ window.FORM_R_V = [
   ]
  }
 ];
-window.FORM_R = window.FORM_R_V[0];

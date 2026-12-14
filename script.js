@@ -1,53 +1,74 @@
 /* ═══════════════════════════════════════════════════════
    SBAC PRACTICE · MAKE AND SUPPORT INFERENCES (LITERARY) · Grade 4 FIAB · script.js
-   Mr. O's own class, on his class's reading engine (the 9/29 site: the roster sign-in, his class sheet, 📍 Right Now
-   rows, spot-sync, Ava from kokoro/ with the device voice when a line has no recording, each student's own story order
-   and choice order, the passage screen and the story beside every question, the Teacher screen, the guest links).
-   THE REBUILD (11/20, the same way as SBAC Practice: Place Value): four parts, the approved drafts made into data by
-   the site's private build step (data/form_w.js … form_b.js, data/skills.js):
-     Step 1  WARM UP   form W  2 takes (try 1 → take 1, try 2 → take 2, then they alternate); a 💡 reminder on every
-                               question, open and read by itself; unlimited; 70% (12 of 16 points) opens the Review
-     Step 2  REVIEW    form R  2 takes, the same way; no reminders; unlimited; 70% opens Test A
+   Mr. O's own class, on his newest reading engine (12/13): SBAC Practice: Read Informational Texts — the roster sign-in,
+   his class sheet, 📍 Right Now rows, spot-sync, the story screen and the story beside every question, the lesson cards,
+   the Teacher screen, the paper test, the guest links. The story heads (genre line, note, footnote) and question 10's
+   sentences to click come from this site's November version.
+     Step 1  WARM UP   form W  2 takes (try 1 → take 1, try 2 → take 2, then they alternate); lesson cards before each
+                               story on the first try; a 💡 reminder on every question, open and read by itself;
+                               unlimited; 70% (12 of 16 points) opens the Practice
+     Step 2  PRACTICE  form R  2 takes, the same way; "💡 Show the hint" on every question; unlimited; 70% opens Test A
      Step 3  TEST A    form A  one try, then locked
-     Step 4  TEST B    form B  one try, opens once Test A is finished (any score)
+     Step 4  TEST B    form B  one try, after Test A
      A retake of a test needs the Teacher PIN: the SAME form again with a NEW session id; the sheet's form column says
      "Test A — Retake" / "Test B — Retake". Tests are taken at school only (school-clock.js).
-   FEEDBACK AFTER EVERY QUESTION, IN EVERY PART: ✅ / ❌, the right choice marked, and the Why for the choice the student
-   picked (every choice in the drafts has one), read aloud by itself. A two-part question is checked as one.
-   Each question: 3 stories × their questions (passage 1 → 1–4, 2 → 5–7, 3 → 8–10), the real FIAB's map. Kinds:
-     type 'mc'   4 choices (question 1's choices are 1–3 lines from the story, " / " = a new line, read with a pause)
-     type 'ebsr' Part A + Part B on one screen, the real intro line above them; each part one point
-     hot: true  question 10: Part A's statements have no letters; Part B = 4 sentences to click INSIDE the re-shown
-                paragraphs (only those 4 can be clicked; the rest of the paragraphs is plain text)
-   The real test's look (the proctor, 11/20): only the cue words bold (**best**, **most likely**, **one**), question 3's
-   sentence on its own line, question 7's paragraph shown.
-   Game keys ilw-warmup (Warm Up) / ilr-review (Review) / ila-test (Test A) / ilb-test (Test B), storage prefix il2_,
+   The questions: data/il2_w.js … il2_b.js, il2_skills.js, il2_cards.js, made from the approved drafts by the site's private
+   build step (tools/, never published). 3 stories × their questions, the real FIAB's map: story 1 → 1–4, 2 → 5–7,
+   3 → 8–10. (data/form_a.js, form_b.js, form_c.js and skills.js are September's: the Teacher Dashboard still reads them.
+   This page never does.)
+     type 'mc'       4 choices                                                       questions 1, 6, 7, 8
+                     question 1's are 1–3 lines of the story (" / " = a new line, a pause for the voice);
+                     question 7 shows the paragraph it asks about (box)
+     type 'ebsr'     Part A + Part B on one screen, each part its own point           questions 2, 3, 4, 5, 9, 10
+                     question 3's Part A shows the sentence it asks about (quote)
+     hot: true       question 10: Part A's statements have no letters; Part B is 4 sentences to click INSIDE the story's
+                     own paragraphs                                                   → 4 + 6 × 2 = 16 points
+   FEEDBACK AFTER EVERY QUESTION: ✅ / ❌, the right choice marked, the Why for the choice picked, one short line at a
+   time, read aloud by itself — in every part; on the tests too (TEST_FEEDBACK = 'why', his 11/21 call).
+   Each student's own order, the same on any computer: the stories rotate and the choices are mixed by a fair shuffle
+   worked out from the student's name and the set — never Math.random, never a sort. Question 10's sentences stay in the
+   story's order (IN_ORDER). A pick is kept as the choice's place in the DATA (0, 1, 2 …), never the letter on the
+   student's screen.
+   Game keys ilw-warmup (Warm Up) / ilr-review (Practice) / ila-test (Test A) / ilb-test (Test B), storage prefix il2_,
    session ids IL-…
    PIN: 9377 (Teacher override)
 ═══════════════════════════════════════════════════════ */
 
 /* ── CONFIG ─────────────────────────────────────────── */
-// Each part opens on its own. false = students locked out of that part; Teacher Access still works. Set true to open.
+// Each part opens on its own. false = students locked out of that part; Teacher Access and the guest links still open
+// it. Set true to open.
 const SHARE_MODE    = !!window.SHARE_MODE;   // set by share.js — a visitor's link, never a student's
-const WARM_UP_OPEN  = true;    // Step 1 · Warm Up — the reminders read themselves aloud
-const REVIEW_OPEN   = true;    // Step 2 · Review — no reminders
-const TEST_A_OPEN   = true;    // Step 3 · Test A — one try (a retake needs the Teacher PIN)
-const TEST_B_OPEN   = true;    // Step 4 · Test B — one try (a retake needs the Teacher PIN)
+// A refresh opens at the top of the page (Marcos 12/10, a picture of a refreshed cover cut off at the top: "when i refresh,
+// why is it starting there … im referring to the spot on the page"; 12/11 "Yes, all 38"). Chrome otherwise puts a
+// refreshed page back near where it was scrolled.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const WARM_UP_OPEN  = true;    // Step 1 · Warm Up — the lesson cards and the reminders read themselves aloud
+const REVIEW_OPEN   = true;    // Step 2 · Practice — the hint is behind a button
+const TEST_A_OPEN   = true;    // Step 3 · Test A — one try, a retake needs the PIN; at school only
+const TEST_B_OPEN   = true;    // Step 4 · Test B — the same, after Test A
 // THE GATES (70% = PASS_PCT of the points; the best try counts):
-//   Warm Up, Review   as many times as they like
-//   Review   opens after a Warm Up with 70% or better; a student who already passed the Review keeps it open
-//   Test A   opens after a Review with 70% or better
-//   Test B   opens after Test A is finished (any score)
+//   Warm Up, Practice   as many times as they like
+//   Practice   opens after a Warm Up with 70% or better; a student who already passed the Practice keeps it open
+//   Test A     opens after a Practice with 70% or better
+//   Test B     opens after Test A is finished (any score)
 // The Teacher PIN lets one student past a gate. ANY_ORDER true = no gates at all.
 const ANY_ORDER     = false;
 const PASS_PCT      = 70;
-const FORMS = ['W', 'R', 'A', 'B'];   // Warm Up · Review · Test A · Test B
+/* WHAT A TEST SHOWS AFTER EACH ANSWER — Mr. O 11/21: "Answer and Why" (so 'why'). The Warm Up and the Practice always show
+   the whole feedback. On Test A and Test B:
+     'why'   ✅ / ❌, the right answer marked and named, and the Why for the pick, read aloud — the same as the Warm Up
+             and the Practice
+     'mark'  ✅ / ❌ and the student's own pick marked, nothing more (no right answer, no Why)
+     'none'  "Your answer is saved." — nothing marked, nothing read */
+const TEST_FEEDBACK = 'why';
+const FORMS = ['W', 'R', 'A', 'B'];   // Warm Up · Practice · Test A · Test B
 const isWarmUp = form => form === 'W';
 const isReview = form => form === 'R';
 const isTest   = form => form === 'A' || form === 'B';
-// The 💡 reminder is a Warm Up support only: open and read by itself there; none anywhere else
-const reminders = form => isWarmUp(form);
-const FORM_NAMES = { W: 'Warm Up', R: 'Review', A: 'Test A', B: 'Test B' };
+// 💡 The Warm Up's reminder is open and reads itself; the Practice has a hint behind a button; the tests have neither
+const hintWord = form => (isWarmUp(form) ? 'Reminder' : isReview(form) ? 'Hint' : '');
+const feedbackKind = form => (isTest(form) ? TEST_FEEDBACK : 'why');
+const FORM_NAMES = { W: 'Warm Up', R: 'Practice', A: 'Test A', B: 'Test B' };
 const testFlag = form => (form === 'A' ? TEST_A_OPEN : form === 'B' ? TEST_B_OPEN : false);
 function formOpen(form) {
   return SHARE_MODE || (isWarmUp(form) ? WARM_UP_OPEN : isReview(form) ? REVIEW_OPEN : testFlag(form) && atSchoolNow());
@@ -57,8 +78,9 @@ const ANY_OPEN = WARM_UP_OPEN || REVIEW_OPEN || TEST_A_OPEN || TEST_B_OPEN;
 function gameKey(form) {
   return { W: 'ilw-warmup', R: 'ilr-review', A: 'ila-test', B: 'ilb-test' }[form];
 }
-// The site's name on every printout and the tab (his SBAC title rule, 11/14)
+// The site's name on every printout and the tab (his SBAC title rule, 11/14); the answer key's printed title
 const SITE_TITLE = 'SBAC Practice: Make and Support Inferences (Literary)';
+const KEY_TITLE  = 'SBAC Practice: Inferences (Literary) Answer Key';
 /* The Teacher screen (see promptTeacherReview): the PIN holds in this tab; a Try-it link is ?share=…&teach=<part>.<take> */
 const TEACHER_KEY      = 'il2_teacher';        // sessionStorage: '1' = the Teacher PIN was given in this tab
 const TEACHER_PICK_KEY = 'il2_teacher_pick';   // sessionStorage: the last part and take picked
@@ -67,34 +89,64 @@ const TEACH = (() => {
   return SHARE_MODE && m ? { form: m[1], version: Number(m[2]) } : null;
 })();
 function teacherUnlocked() { try { return sessionStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return false; } }
-const INSTRUCT_SECS = 15;
-const PASSAGE_SECS  = 60;     // story screen lock — a 600-word story needs longer than a math item
-const READ_SECS     = 15;     // 3s longer than the math FIAB: these choices are whole sentences
+/* ── HOW IT WORKS = A SHORT VIDEO (Marcos 12/11: "Im thinking of getting rid of the directions page in exchange for a
+   short video. The directions get ignored" → "i want different ones for my students and ones for guests" → "go with
+   it"). howto/students.* and howto/guests.* (WebM, then MP4 for a browser without WebM) are this site's real screens in
+   Ava. The first time on this device the video plays and "I'm Ready" opens when it ends (no skipping ahead); after that
+   the page is skipped and ▶ Watch How It Works on the menu plays it again in a pop-up. A guest link starts fresh every
+   visit (share.js), so a guest always sees the guest video first. */
+const HOWTO_SEEN_KEY = 'il2_howto_seen_v1';
+const HOWTO_FILES = SHARE_MODE ? 'howto/guests' : 'howto/students';
+function howtoSeen() { try { return !!localStorage.getItem(HOWTO_SEEN_KEY); } catch (e) { return false; } }
+function howtoSources(video) {
+  if (!video || video.dataset.files === HOWTO_FILES) return;
+  video.innerHTML = `<source src="${HOWTO_FILES}.webm?v=1" type="video/webm"><source src="${HOWTO_FILES}.mp4?v=1" type="video/mp4">`;
+  video.dataset.files = HOWTO_FILES;
+  video.load();
+}
+function howtoPlay(video) {
+  try { video.currentTime = 0; } catch (e) { /* not loaded yet: it starts at 0 anyway */ }
+  const p = video.play();
+  if (p && p.catch) p.catch(() => {});   // a browser that will not start it by itself: the ▶ on the video does
+}
+// The guest note share.js puts on How It Works described the old written directions and read itself aloud over them;
+// the guest video says what a guest needs, so the note comes off this page (taken off, it never reads itself).
+document.querySelectorAll('#directions-screen .share-note').forEach(n => n.remove());
+const PASSAGE_SECS  = 60;     // story screen lock — a 600-word story needs longer than a question
+const READ_SECS     = 15;     // many of these choices are whole sentences
 const NEXT_SECS     = 8;
+const LINE_PAUSE_MS = 900;    // between the lines of a lesson card or the feedback (next-waits.js counts it as one reading)
+const LISTEN_START_WAIT = 4000;   // no sound by then: this device has no voice
 const STORAGE_KEY   = 'il2_session_v1';
 const SCORES_KEY    = 'il2_scores_v1';
-const IL2_SESSION_ID_KEY = 'il2_session_id_v1';
+const SESSION_ID_KEY = 'il2_session_id_v1';
 const newSessionId = () => 'IL-' + Math.random().toString(36).slice(2, 9).toUpperCase();
 let SESSION_ID = (() => {
-  let id = localStorage.getItem(IL2_SESSION_ID_KEY);
-  if (!id) { id = newSessionId(); localStorage.setItem(IL2_SESSION_ID_KEY, id); }
+  let id = localStorage.getItem(SESSION_ID_KEY);
+  if (!id) { id = newSessionId(); localStorage.setItem(SESSION_ID_KEY, id); }
   return id;
 })();
 
-/* THE TAKES: FORM_W_V / FORM_R_V hold the Warm Up's and the Review's two takes (data/form_w.js, form_r.js); a test
-   has one (FORM_A, FORM_B). takesOf(form) = the list; setOf(form, version) = one take ({ passages, items }). */
+/* THE TAKES: IL2_W_V / IL2_R_V hold the Warm Up's and the Practice's two takes (data/il2_w.js, il2_r.js); a test has one
+   (IL2_A, IL2_B). takesOf(form) = the list; setOf(form, version) = one take ({ passages, items }). */
 function takesOf(form) {
-  const v = window['FORM_' + form + '_V'];
-  return Array.isArray(v) && v.length ? v : (window['FORM_' + form] ? [window['FORM_' + form]] : []);
+  const v = window['IL2_' + form + '_V'];
+  return Array.isArray(v) && v.length ? v : (window['IL2_' + form] ? [window['IL2_' + form]] : []);
 }
 const versionCount = form => takesOf(form).length || 1;
 function setOf(form, version) { const t = takesOf(form); return t[version || 0] || t[0] || { passages: [], items: [] }; }
+// the drafts' name of each take (the build's): what each student's own order is worked out from, with the name
+const SET_KEYS = { W: ['warmup', 'warmup-2'], R: ['review', 'review-2'], A: ['test-a'], B: ['test-b'] };
+// question number + part: question 10's sentences stay where the story has them, as on the real test
+const IN_ORDER = new Set(['10B']);
+// choices that are the story's own words are set in the story's type
+const isQuoted = (q, part) => part === 'B' || q.n === 1 || q.n === 6;
+const setKeyOf = (form, version) => (SET_KEYS[form] || [])[version || 0] || `${form}${(version || 0) + 1}`;
 
 /* A TRY SAVED BEFORE THE QUESTIONS OR STORIES CHANGED STARTS OVER (Marcos 11/18: "Yes, start over"). A save keeps its own
    copy of the questions, but the stories always come from the site, so an old try would show an old question beside a
    new story. Each take's fingerprint is taken once, as the page loads, and stamped on every save; checkResume drops a
-   save with no stamp or a different one -- the same as the teacher's Discard, so the student just picks the part again.
-   A save from the old site (Forms A–C, before the rebuild) has no matching stamp, so it starts over too. */
+   save with no stamp or a different one -- the same as the teacher's Discard, so the student just picks the part again. */
 function formFingerprint(form, version) {
   const d = setOf(form, version);
   const s = JSON.stringify([d.passages, d.items]);
@@ -111,13 +163,53 @@ function saveIsCurrent(raw) {
   } catch (e) { return false; }
 }
 
-/* QUESTION 10, CLICK A SENTENCE (the proctor 11/20, A3: the real test re-shows a few paragraphs in a row and only 4 of their
-   sentences can be clicked). The data keeps those paragraphs as runs: a plain string, or [k] = clickable sentence k
-   (partB.choices[k]). Only the 4 are .ht-sent; the rest is plain text. */
-function hotParaHTML(runs, choices) {
-  return (runs || []).map(r => Array.isArray(r)
-    ? `<span class="ht-sent" data-answer="${esc(choices[r[0]])}" role="radio" aria-checked="false" tabindex="0">${esc(choices[r[0]])}</span>`
-    : `<span class="ht-plain">${esc(r)}</span>`).join(' ');
+/* Which lesson cards come before a story. A card several stories need lists them, p: [0, 2], and shows once, before the one this
+   student reads first — the stories rotate, and no one may reach a question before its card. */
+function cardsBefore(bank, pIdx) {
+  const order = (bank || []).map(q => q.p);
+  const home = c => (Array.isArray(c.p) ? [...c.p].sort((a, b) => order.indexOf(a) - order.indexOf(b))[0] : c.p);
+  return (window.IL2_CARDS || []).map((c, i) => ({ ...c, i })).filter(c => home(c) === pIdx);
+}
+
+/* EACH STUDENT'S OWN ORDER, THE SAME ON ANY COMPUTER (asked 11/18: "rotate the order of the passages, keep the order for
+   each set of passage questions, but rotate the answer choices per question"; worked out the way G3/G5 do it): from the
+   student's name and the set, never from Math.random — so a student who signs in on another computer, or picks the part
+   again, sees the same order, and nothing new has to be saved. The stories start at a different one per student
+   (1-2-3, 2-3-1 or 3-1-2), each story's questions stay in the real test's order, and every question's choices are mixed
+   by the engine's own Fisher–Yates shuffle (fair: every spot equally likely), fed by a seeded generator. */
+const normName = name => String(name == null ? '' : name).toLowerCase().replace(/\s+/g, ' ').trim();
+function hash32(s) {
+  let h = 0x811c9dc5;
+  for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+/* A seeded generator (xorshift32): the same seed gives the same numbers in [0, 1) on every computer */
+function seeded(seed) {
+  let x = (seed >>> 0) || 0x9e3779b9;
+  return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+}
+const orderSeed = (name, form, version, what) => hash32(`${normName(name)}|${setKeyOf(form, version)}|${what}`);
+/* One student's questions for one take: the stories rotated, each story's questions in the real order, every question's
+   choices mixed (each part of a two-part question on its own) except IN_ORDER's. The same name and take give the same bank on any computer. */
+function studentBank(name, form, version) {
+  const data = setOf(form, version);
+  const nP = data.passages.length;
+  const first = nP ? hash32(`${normName(name)}|${setKeyOf(form, version)}`) % nP : 0;
+  const mix = (q, part, list) => (IN_ORDER.has(q.n + part) ? [...list] : shuffledCopy(list, seeded(orderSeed(name, form, version, `${q.id}|${part}`))));
+  const bank = [];
+  for (let k = 0; k < nP; k += 1) {
+    const p = (first + k) % nP;
+    data.items.filter(q => q.p === p).forEach(q => bank.push(q.type === 'ebsr'
+      ? { ...q, partA: { ...q.partA, choices: mix(q, 'A', q.partA.choices) }, partB: { ...q.partB, choices: mix(q, 'B', q.partB.choices) } }
+      : { ...q, choices: mix(q, '', q.choices) }));
+  }
+  return bank;
+}
+/* A pick as it is kept: the choice's place in the DATA's list (0, 1, 2 …), never the letter on the student's screen */
+function dataIndexOf(form, version, id, part, text) {
+  const q = setOf(form, version).items.find(x => x.id === id);
+  const d = q && (part ? q['part' + part] : q);
+  return d ? d.choices.indexOf(text) : -1;
 }
 
 /* ── SHEET SUBMISSION ───────────────────────────────── */
@@ -129,12 +221,13 @@ let tabSwitchCount = 0;
    pick to show which wrong choice each student chose; " | " separates entries, so
    it is swapped out of the pick just in case. */
 function missEntry(m) {
+  // the pick's words; the same text on every student's sheet row, whatever letter it had on the screen
   const picked = m.yourAnswer == null || m.yourAnswer === '' ? '' :
-    ` (picked: ${String(m.yourAnswer).replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ').trim()})`;
-  return `[${m.id}] (${m.skill || 'Unsorted'}) ${plainCue(m.q)}${picked}`;
+    ` (picked: ${plainText(m.yourAnswer).replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ').trim()})`;
+  return `[${m.id}] (${m.skill || 'Unsorted'}) ${plainText(m.q)}${picked}`;
 }
 
-/* What the sheet's "form" column says: Warm Up · Review · Test A · Test B, and "— Retake" on a test taken again with the
+/* What the sheet's "form" column says: Warm Up · Practice · Test A · Test B, and "— Retake" on a test taken again with the
    Teacher PIN */
 function sheetFormName() {
   return FORM_NAMES[app.currentForm] + (app.isRetake && isTest(app.currentForm) ? ' — Retake' : '');
@@ -164,9 +257,9 @@ function submitScorePartial() {
       missedSkills:   skillTally(app.missedQuestions),
       startedAt:      app.startedAt || '',
       finishedAt:     app.finishedAt || '',
-      // where the student is now, for the dashboard's 📍 Right Now: the question of the student's own order; it rides at
-      // the end of this row's copy of the log only (never in app.events), as on Inference Practice
-      events:         JSON.stringify([...(app.events || []), { e: 'on', q: app.currentIndex + 1, of: app.currentBank.length }]),
+      // where the student is now, for the dashboard's 📍 Right Now: the question of the student's own order (cards: true
+      // while the lesson cards show); it rides at the end of this row's copy of the log only (never in app.events)
+      events:         JSON.stringify([...(app.events || []), { e: 'on', q: app.currentIndex + 1, of: app.currentBank.length, ...(app.onCards ? { cards: true } : {}) }]),
       timestamp:      new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })
     })
   }).catch(() => {});
@@ -268,20 +361,14 @@ let reviewMode      = false;
 let reviewAutoRun   = false;
 
 /* ── TEXT HELPERS ───────────────────────────────────
-   Passage text is literary, not mathematical, so where
-   the Place Value FIAB ran formatMathText() this site
-   escapes instead — every choice here is a real sentence
-   out of a story and must render exactly as written. */
-/* Question text as Smarter Balanced writes it (Mr. O 11/18, "go with all recommended fixes"; the proctor: cue words in
-   lowercase and bold, never CAPITALS): escaped like everything else, then **best** in the data is shown in bold. The read-
-   aloud takes the words off the page, so the voice says "best" the same either way. plainCue() is the same text for the
-   score sheet (no stars). */
-function cue(raw) { return esc(raw).replace(/\*\*([^*]+)\*\*/g, '<strong class="cue">$1</strong>'); }
-function plainCue(raw) { return String(raw == null ? '' : raw).replace(/\*\*([^*]+)\*\*/g, '$1'); }
-/* A choice as the screen shows it. Question 1's choices are 1–3 lines of the story joined by " / " (the drafts' way of
-   writing a new line): each line on its own line (the proctor, 11/20). The read-aloud takes the words off the page, so
-   the voice never says "slash": each line ends with its own stop, and the voice pauses there. */
-function choiceHTML(raw) { return String(raw == null ? '' : raw).split(' / ').map(esc).join('<br>'); }
+   Everything from the data is escaped first, then its one mark is drawn: **bold** (the real test's cue words, a lesson
+   card's word). The read-aloud takes the words off the page, so the voice never hears a mark. */
+function rich(raw) { return esc(raw).replace(/\*\*([^*]+)\*\*/g, '<strong class="cue">$1</strong>'); }
+/* A choice as the screen shows it. Question 1's are 1–3 lines of the story joined by " / " (the drafts' way of writing a new
+   line): each on its own line. Every line ends with its own stop, so the voice pauses there and never says "slash". */
+function choiceHTML(raw) { return String(raw).split(' / ').map(rich).join('<br>'); }
+/* The words alone (the score sheet, a title in a menu): no marks */
+function plainText(raw) { return String(raw == null ? '' : raw).replace(/\*\*/g, ''); }
 
 function esc(raw) {
   if (raw == null) return '';
@@ -295,13 +382,15 @@ function esc(raw) {
    they become pauses instead. */
 function spoken(raw) {
   return String(raw == null ? '' : raw)
-    .replace(/[“”‘’"]/g, '')
+    .replace(/([A-Za-z])’(?=[A-Za-z])/g, "$1'")
+    .replace(/[“”‘’"*]/g, '')
     .replace(/…/g, ', ')
     .replace(/\s*[—–]\s*/g, ', ')
     // "Part A — Being confident…": the dash is not a word, so it never reaches here, and Ava said "Part A Being" as
     // "part a being" (11/16, Whisper twice); a comma keeps the letter a letter
     .replace(/\b(Part [AB]) (?!asks\b|and\b|is\b|answer\b)(?=[A-Za-z])/g, '$1, ')   // not "Part A asks…" / "Part A and Part B" / the Whys' "Part B is your Detail" · "your Part A answer"
-    .replace(/ {2,}/g, ', ')
+    .replace(/ {2,}/g, ', ')
+    .replace(/\s*,(\s*,)+/g, ',')   // pauses that meet are one pause
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -327,11 +416,20 @@ function letterGrade(pct) {
 }
 
 /* ── HELPERS ────────────────────────────────────────── */
-function shuffle(arr) {
+/* Fisher–Yates: every order equally likely. rnd = the numbers to shuffle with (a student's own seeded generator; left
+   out, Math.random). Never [].sort(() => Math.random() - 0.5): its lean changes with the browser (11/20, Chrome 157:
+   the first of 4 choices landed in spots 1–4 33% / 33% / 22% / 13% of the time). */
+function shuffle(arr, rnd = Math.random) {
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rnd() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
+}
+// A shuffled copy (the fair-shuffle fix, live Literary site 734e919): the list given is never changed
+function shuffledCopy(arr, rnd = Math.random) {
+  const out = [...arr];
+  shuffle(out, rnd);
+  return out;
 }
 
 function getFirstName(name) {
@@ -343,7 +441,10 @@ function getFirstName(name) {
 
 let hlTimer = null;
 const liveUtterances = new Set();   // speech in progress, held so its events still arrive
+let readRun = 0;                    // goes up at every stop, so a reading of several lines never goes on after it
+let readAloudHushed = false;        // the student left (hushReadAloud): nothing reads itself until a reading is started again
 function stopActiveSpeech() {
+  readRun += 1;
   clearTimeout(hlTimer);
   window.speechSynthesis.cancel();
   document.querySelectorAll('.wrd.hl').forEach(e => e.classList.remove('hl'));
@@ -398,44 +499,81 @@ function addHighlightFallback(u, spans) {
   hlTimer = setTimeout(step, 500);
 }
 
-/* One shared speak routine for anything that has words in
-   it — paragraph, question, choice, excerpt, feedback. */
-function speakSpans(btn, el, rate) {
+/* The words of one element, each in its own span, that the voice says and the highlight lights (never an icon or a lone mark) */
+function wordSpans(el) {
+  if (!el.querySelector('.wrd')) el.innerHTML = wrapWords(el.innerHTML);
+  return Array.from(el.querySelectorAll('.wrd')).filter(s => /[A-Za-z0-9]/.test(s.textContent));
+}
+
+/* A line about to be read is brought onto the screen when it is off it (a long card, a long feedback) */
+function keepInView(el) {
+  const r = el.getBoundingClientRect();
+  if (!r.height || (r.top >= 90 && r.bottom <= window.innerHeight - 70)) return;   // under the pinned label, above the teacher's bar
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+}
+
+/* One shared speak routine for anything that has words in it — a paragraph, a question, a choice: one element, one
+   reading. Several elements (a lesson card, the feedback) are read one after another, each its own reading, so each line
+   can have its own recording. on.voice = a sound started; on.done = the last line ended; on.stopped = stopped before that. */
+function speakSpans(btn, el, rate) { speakLines(btn, el ? [el] : [], {}, rate); }
+function speakLines(btn, els, on = {}, rate = READ_RATE) {
   if (activeSpeakBtn === btn) { stopActiveSpeech(); return; }
   stopActiveSpeech();
-  if (!el) return;
-  if (!el.querySelector('.wrd')) el.innerHTML = wrapWords(el.innerHTML);
-  const spans = Array.from(el.querySelectorAll('.wrd')).filter(s => /[A-Za-z0-9]/.test(s.textContent));
-  if (!spans.length) return;
+  readAloudHushed = false;
+  const lines = Array.from(els, el => ({ el, spans: wordSpans(el) })).filter(l => l.spans.length);
+  if (!lines.length) { if (on.done) on.done(); return; }
 
+  const run = readRun;
   activeSpeakBtn = btn;
   btn.textContent = '⏹';
 
-  const u = new SpeechSynthesisUtterance(sayWords(spans));
-  english(u); u.rate = rate || READ_RATE;
-  u.onboundary = e => {
-    if (e.name !== 'word') return;
-    spans.forEach(s => s.classList.remove('hl'));
-    lightAt(spans, u.text, e.charIndex);
+  const sayLine = k => {
+    if (run !== readRun) { if (on.stopped) on.stopped(); return; }
+    if (k >= lines.length) {
+      if (activeSpeakBtn === btn) { btn.textContent = '🔊'; activeSpeakBtn = null; }
+      if (on.done) on.done();
+      return;
+    }
+    const { el, spans } = lines[k];
+    if (lines.length > 1) keepInView(el);
+    const u = new SpeechSynthesisUtterance(sayWords(spans));
+    english(u); u.rate = rate;
+    u.onstart = () => { if (on.voice) on.voice(); };
+    u.onboundary = e => {
+      if (e.name !== 'word' || run !== readRun) return;
+      spans.forEach(s => s.classList.remove('hl'));
+      lightAt(spans, u.text, e.charIndex);
+    };
+    u.onend = () => {
+      spans.forEach(s => s.classList.remove('hl'));
+      if (run === readRun && k + 1 < lines.length) setTimeout(() => sayLine(k + 1), LINE_PAUSE_MS);
+      else sayLine(k + 1);
+    };
+    addHighlightFallback(u, spans);
+    window.speechSynthesis.speak(u);
   };
-  u.onend = () => {
-    spans.forEach(s => s.classList.remove('hl'));
-    if (activeSpeakBtn === btn) { btn.textContent = '🔊'; activeSpeakBtn = null; }
-  };
-  addHighlightFallback(u, spans);
-  window.speechSynthesis.speak(u);
+  sayLine(0);
 }
+/* The words beside a 🔊, in the same row (onclick="speakNear(this)") */
+function speakNear(btn) { speakLines(btn, btn.parentElement.querySelectorAll('.read-text')); }
 
 /* ── ITEM-TYPE HELPERS ──────────────────────────────
-   Points available in a bank. An EBSR is worth one point
-   PER PART, so Part A (the inference) and Part B (the
-   evidence) are scored and reported separately — that is
-   what makes the wrong-answer report usable for
+   Points available in a bank. A two-part question is worth
+   one point PER PART, scored and reported separately — that
+   is what makes the wrong-answer report usable for
    reteaching, because the two halves fail for different
-   reasons. Same rule the Place Value FIAB uses for grid
-   rows. */
+   reasons. */
 function bankPoints(bank) {
   return (bank || []).reduce((t, q) => t + (q.type === 'ebsr' ? 2 : 1), 0);
+}
+/* The real test's way (shown on Test A and Test B only): a question is 1 point only when ALL of it is right, so a two-part
+   question needs both parts. Counted from the picks and the misses (saved per part, "A05.B", and brought back on a
+   resume); one the teacher skipped on a Try it is not right. */
+function realTestScore(bank, picks, missed) {
+  const whole = id => id.replace(/\.[AB]$/, '');
+  const answered = new Set(Object.keys(picks || {}).map(whole)), lost = new Set((missed || []).map(m => whole(m.id)));
+  return { right: bank.filter(q => answered.has(q.id) && !lost.has(q.id)).length, total: bank.length };
 }
 
 /* Group missed elements by skill, most-missed first.
@@ -461,20 +599,23 @@ function skillTally(missed) {
 /* Skill tag for a scored element. EBSRs carry one skill
    per part: index 0 = Part A, index 1 = Part B. */
 function skillFor(q, partIdx) {
-  const s = (window.SKILLS || {})[q.id];
+  const s = (window.IL2_SKILLS || {})[q.id];
   if (Array.isArray(s)) return s[partIdx] || s[0] || 'Unsorted';
   return s || 'Unsorted';
 }
 
 /* Every control a student can answer with — used by the
-   read lock and by confirm to freeze the item. */
+   read lock and by confirm to freeze the item. Question 10's
+   sentences are words in a paragraph, not buttons, so they say
+   aria-disabled too. */
 function answerControls() {
-  return document.querySelectorAll('.answer-btn, #excerpt-box .ht-sent');
+  return document.querySelectorAll('#answers .answer-btn, #answers .ht-sent');
 }
 
 function lockControl(el, locked) {
   el.disabled = locked;
   el.classList.toggle('locked-choice', locked);
+  if (el.classList.contains('ht-sent')) el.setAttribute('aria-disabled', String(locked));
 }
 
 /* ── ATTEMPT TRACKING ───────────────────────────────── */
@@ -488,7 +629,7 @@ function getFormAttempts(name) {
 }
 
 /* Each test is one try. Once Test A (or B) is finished its button reads "Finished"; a retake needs the Teacher PIN
-   every time. The Warm Up and the Review have no limit. */
+   every time. The Warm Up and the Practice have no limit. */
 function testDone(name, form) {
   return isTest(form) && (getFormAttempts(name)[form] || 0) > 0;
 }
@@ -509,7 +650,7 @@ const pointsOf = form => bankPoints(setOf(form, 0).items);
 function needFor(form) {
   return Math.ceil(PASS_PCT / 100 * pointsOf(form));
 }
-/* Why the Review is not open for this student yet ('' = it is open). A student who already passed the Review keeps it. */
+/* Why the Practice is not open for this student yet ('' = it is open). A student who already passed the Practice keeps it. */
 function reviewWait(name) {
   if (ANY_ORDER || SHARE_MODE || passed(name, 'R')) return '';
   const a = getFormAttempts(name);
@@ -517,12 +658,12 @@ function reviewWait(name) {
   if (!passed(name, 'W')) return `Get ${needFor('W')} of ${pointsOf('W')} on the Warm Up first`;
   return '';
 }
-/* Why Test A is not open for this student yet ('' = it is open): 70% on the Review (best try counts) */
+/* Why Test A is not open for this student yet ('' = it is open): 70% on the Practice (best try counts) */
 function testAWait(name) {
   if (ANY_ORDER || SHARE_MODE) return '';
   const a = getFormAttempts(name);
-  if (a.R === 0) return 'Finish the Review first';
-  if (!passed(name, 'R')) return `Get ${needFor('R')} of ${pointsOf('R')} on the Review first`;
+  if (a.R === 0) return 'Finish the Practice first';
+  if (!passed(name, 'R')) return `Get ${needFor('R')} of ${pointsOf('R')} on the Practice first`;
   return '';
 }
 /* Why Test B is not open for this student yet ('' = it is open): Test A finished, any score */
@@ -558,47 +699,39 @@ function fillCounts() {
   document.querySelectorAll('[data-need]').forEach(el => { el.textContent = String(needFor(el.dataset.need)); });
 }
 
+const sizeOf = form => { const d = setOf(form, 0); return `${d.passages.length} stories · ${d.items.length} questions`; };
 function applyFormLocks(name) {
-  // Warm Up: no limit. After a try the button shows the best score and what opens the Review.
+  // Warm Up: no limit. After a try the button shows the best score and what opens the Practice.
   const bestW = bestScore(name, 'W');
   setFormButton('W', '🔥 Warm Up',
-    !bestW ? '3 stories · 10 questions · 💡 reminders read to you'
+    !bestW ? `📘 ${(window.IL2_CARDS || []).length} lesson cards · ${sizeOf('W')}`
     : passed(name, 'W') ? `✅ Best: ${bestW.score} of ${bestW.total} · do it again any time`
-    : `🔁 Best: ${bestW.score} of ${bestW.total} · get ${needFor('W')} to open the Review`, '');
-  // Review: waits for 70% on the Warm Up; no limit. After a try the button shows the best score and what opens Test A.
+    : `🔁 Best: ${bestW.score} of ${bestW.total} · get ${needFor('W')} to open the Practice`, '');
+  // Practice: waits for 70% on the Warm Up; no limit. After a try the button shows the best score and what opens Test A.
   const bestR = bestScore(name, 'R');
-  setFormButton('R', '📘 Review',
-    !bestR ? '3 stories · 10 questions'
-    : passed(name, 'R') ? `✅ Best: ${bestR.score} of ${bestR.total} · review again any time`
+  setFormButton('R', '🌱 Practice',
+    !bestR ? `${sizeOf('R')} · 💡 a hint when you want it`
+    : passed(name, 'R') ? `✅ Best: ${bestR.score} of ${bestR.total} · practice again any time`
     : `🔁 Best: ${bestR.score} of ${bestR.total} · get ${needFor('R')} to open Test A`,
     reviewWait(name));
-  // The tests: one try each; a finished one waits for the Teacher PIN (then reads "Retake")
+  // The tests: one try each; a finished one shows its best score and waits for the Teacher PIN (then reads "Retake")
   ['A', 'B'].forEach(form => {
     const done = testDone(name, form);
+    const best = bestScore(name, form);   // the tests too (Marcos 12/2)
     const again = done && retakeFor === form;
+    const size = sizeOf(form) + (SHARE_MODE ? '' : ' · one try');
     setFormButton(form, again ? `🔁 Retake ${FORM_NAMES[form]}` : `📝 ${FORM_NAMES[form]}`,
-      again ? 'Unlocked by your teacher · 3 stories · 10 questions · one try' : '3 stories · 10 questions · one try',
+      again ? `Unlocked by your teacher · ${size}` : size,
       done ? '' : waitFor(form, name),
-      done && !again ? '✅ Finished · a retake needs your teacher' : '');
+      !done || again ? ''
+      : best ? `✅ Best: ${best.score} of ${best.total}${best.real != null ? ` · real test ${best.real} of ${best.realTotal}` : ''} · a retake needs your teacher`
+      : '✅ Finished · a retake needs your teacher');
   });
 }
 
-/* ── SPEAK DIRECTIONS ───────────────────────────────── */
-function speakDir(btn) {
-  const p = btn.closest('.dir-section').querySelector('.dir-text');
-  speakSpans(btn, p, READ_RATE);
-}
-
-/* ── SPEAK A STORY PARAGRAPH ────────────────────────── */
+/* ── SPEAK A STORY PARAGRAPH (and the title, the note under it: each has its own 🔊) ── */
 function speakParagraph(btn) {
-  const host = btn.closest('.story-para') || btn.closest('.excerpt-para');
-  if (!host) return;
-  speakSpans(btn, host.querySelector('.para-text'), READ_RATE);
-}
-/* the italic intro note of passage 3 has its own 🔊 */
-function speakNote(btn) {
-  const host = btn.closest('.story-note');
-  if (host) speakSpans(btn, host.querySelector('.para-text'), READ_RATE);
+  speakSpans(btn, btn.parentElement.querySelector('.para-text'), READ_RATE);
 }
 
 /* ── READ-ALOUD INTRO SPEAKS ITSELF ─────────────────
@@ -782,77 +915,64 @@ function wrapWords(html) {
 }
 
 /* ── STORY MARKUP ───────────────────────────────────
-   Shared by the full-screen passage and the side panel,
-   so a paragraph is numbered the same in both places —
-   a student who notes "paragraph 4" on the story screen
-   finds paragraph 4 in the panel. */
-/* Footnoted words (Mr. O 11/18, "go with all recommended fixes"; the proctor: Smarter Balanced puts a small number on the
-   word in the story that matches a numbered footnote). The first use of each footnote word gets the number, drawn by CSS
-   (.fn-at::after) so it is never part of the words the voice says. The mark wraps the whole word as the read-aloud splits
-   it (with a comma or period right after it), so the voice and its highlight are unchanged. */
-function footnoteMarks(passage) {
-  const marks = [];   // [paragraph index, word, number]
-  (passage.footnotes || []).forEach((f, k) => {
-    const re = new RegExp('(^|\\s)(' + String(f.word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?=[^\\sA-Za-z]*(\\s|$))', 'i');
-    // the paragraph the draft put the mark in (f.at); without one, the first paragraph that has the word
-    const at = Number.isInteger(f.at) && re.test(passage.paragraphs[f.at] || '') ? f.at : passage.paragraphs.findIndex(t => re.test(t));
-    if (at >= 0) marks.push([at, re, k + 1]);
-  });
-  return marks;
+   Shared by the full-screen story and the side panel, so a paragraph is numbered the same in both places — a student
+   who notes "paragraph 4" on the story screen finds paragraph 4 in the panel. */
+const PARA_SPEAK = title => `<button class="speak-btn para-speak-btn" onclick="speakParagraph(this)" title="${title}" aria-label="${title}">🔊</button>`;
+/* Story 3, as on the real test: an italic genre line under the title, then an italic note (its own 🔊) */
+function storySubtitleHTML(story) {
+  return story.subtitle ? `<p class="story-subtitle"><em>${rich(story.subtitle)}</em></p>` : '';
 }
-function storyParagraphsHTML(passage) {
-  const marks = footnoteMarks(passage);
-  return passage.paragraphs.map((t, i) => {
-    let html = esc(t);
-    marks.filter(m => m[0] === i).forEach(([, re, n]) => {
-      html = html.replace(re, (all, lead, word) => all.replace(word, '\u0000' + n + '\u0001' + word + '\u0002'));
-    });
-    // the mark takes the word and the punctuation stuck to it, as one piece
-    html = html.replace(/\u0000(\d+)\u0001([^\u0002]*)\u0002([^\s<]*)/g, '<span class="fn-at" data-fn="$1">$2$3</span>');
-    return `<p class="story-para">
-       <button class="speak-btn para-speak-btn" onclick="speakParagraph(this)" title="Read paragraph ${i + 1} aloud">🔊</button>
+function storyNoteHTML(story) {
+  return story.note ? `<p class="story-note">${PARA_SPEAK('Read the note aloud')}<em class="para-text">${rich(story.note)}</em></p>` : '';
+}
+/* Footnoted words (Mr. O 11/18, "go with all recommended fixes"; the proctor: the real test puts a small number on the word in
+   the story that matches a numbered footnote). The number is drawn by CSS (.fn-at::after), so it is never part of the words the
+   voice says. The mark wraps the whole word with the comma or period stuck to it, the way the read-aloud splits words. */
+function footnoteMarks(story, i, html) {
+  return (story.footnotes || []).reduce((out, f, k) => f.at !== i ? out
+    : out.replace(new RegExp(`(^|\\s)(${f.word}[^\\sA-Za-z]*)(?=\\s|$)`, 'i'), `$1<span class="fn-at" data-fn="${k + 1}">$2</span>`), html);
+}
+/* a paragraph's words, its footnoted word marked — the same on the screen and on paper */
+const paragraphHTML = (story, i) => footnoteMarks(story, i, rich(story.paragraphs[i]));
+function storyParagraphsHTML(story) {
+  return story.paragraphs.map((_, i) => `<p class="story-para">
+       ${PARA_SPEAK(`Read paragraph ${i + 1} aloud`)}
        <span class="para-num" aria-label="Paragraph ${i + 1}">${i + 1}</span>
-       <span class="para-text">${html}</span>
-     </p>`;
-  }).join('');
+       <span class="para-text">${paragraphHTML(story, i)}</span>
+     </p>`).join('');
 }
-
-/* Passage 3 (the real test's pourquoi tale): an italic genre line under the title, then an italic intro note */
-function storySubtitleHTML(passage) {
-  return passage.subtitle ? `<p class="story-subtitle"><em>${esc(passage.subtitle)}</em></p>` : '';
-}
-function storyNoteHTML(passage) {
-  if (!passage.note) return '';
-  return `<p class="story-note"><button class="speak-btn para-speak-btn" onclick="speakNote(this)" title="Read the note aloud">🔊</button><em class="para-text">${esc(passage.note)}</em></p>`;
+/* the numbered footnotes, in a box under the story */
+const footnoteHTML = (f, k) => `<span class="fn-num">${k + 1}</span> <span class="fn-word">${rich(f.word)}</span> — ${rich(f.meaning)}`;
+function storyFootnotesHTML(story) {
+  const notes = story.footnotes || [];
+  return notes.length ? `<div class="story-footnotes">${notes.map((f, k) => `<div class="footnote">${footnoteHTML(f, k)}</div>`).join('')}</div>` : '';
 }
 /* "Written for this practice test." under every story: the honest credit line (the proctor, 11/20) */
-function storyCreditHTML(passage) {
-  return passage.credit ? `<p class="story-credit"><em>${esc(passage.credit)}</em></p>` : '';
+function storyCreditHTML(story) {
+  return story.credit ? `<p class="story-credit"><em>${esc(story.credit)}</em></p>` : '';
 }
 
-function storyFootnotesHTML(passage) {
-  if (!passage.footnotes || !passage.footnotes.length) return '';
-  return `<div class="story-footnotes">
-      ${passage.footnotes.map(f =>
-        `<div class="footnote"><span class="fn-num">${passage.footnotes.indexOf(f) + 1}</span> <span class="fn-word">${esc(f.word)}</span> — ${esc(f.meaning)}</div>`
-      ).join('')}
-    </div>`;
+/* QUESTION 10, CLICK A SENTENCE (the proctor 11/20: the real test shows a few of the story's paragraphs again, and only 4 of
+   their sentences can be clicked). The data keeps each paragraph as runs: a plain string, or [k] = sentence k
+   (partB.choices[k]). mark(sentence, k) dresses the 4; the rest stays plain words. */
+function hotParaHTML(runs, choices, mark) {
+  return runs.map(r => (Array.isArray(r) ? mark(rich(choices[r[0]]), r[0]) : rich(r))).join(' ');
 }
 
-/* Side panel that rides along beside every question. */
-function renderStoryPanel(passage) {
+/* Side panel that rides along beside every question: the whole story, dressed the same */
+function renderStoryPanel(story) {
   const panel = document.getElementById('quiz-story-panel');
-  if (!passage) { panel.innerHTML = ''; document.body.classList.remove('story-active'); return; }
+  if (!story) { panel.innerHTML = ''; document.body.classList.remove('story-active'); return; }
   panel.innerHTML = `
     <div class="story-panel-header">
-      <span>📖 ${esc(passage.title)}</span>
+      <span>📖 ${rich(story.title)}</span>
     </div>
-    <div class="story-scroll">
-      ${storySubtitleHTML(passage)}
-      ${storyNoteHTML(passage)}
-      ${storyParagraphsHTML(passage)}
-      ${storyFootnotesHTML(passage)}
-      ${storyCreditHTML(passage)}
+    <div class="story-scroll" tabindex="0" role="region" aria-label="The story">
+      ${storySubtitleHTML(story)}
+      ${storyNoteHTML(story)}
+      ${storyParagraphsHTML(story)}
+      ${storyFootnotesHTML(story)}
+      ${storyCreditHTML(story)}
     </div>`;
   document.body.classList.add('story-active');
 }
@@ -866,12 +986,10 @@ function renderStoryPanel(passage) {
    page is hidden and counts ticks, so a slept device cannot inflate it. */
 /* 📍 RIGHT NOW (Marcos 11/18: "Labels + live updates"; asked earlier: "teacher should know kid is on question 5 of 17, with
    3 correct and 2 wrong"): each scored part is logged as answered, right or missed, under the number its miss uses
-   (A02.A, A02.B, B06 …). The dashboard's 📍 Right Now draws one box from each; the written answer is scored by hand
-   and gets none. */
-function logAnswers(q, newMisses) {
-  const missed = new Set(newMisses.map(m => m.id));
-  const ids = q.type === 'ebsr' ? [`${q.id}.A`, `${q.id}.B`] : [q.id];
-  ids.forEach(id => logEvent('answer', { id, ok: !missed.has(id) }));
+   (A05.A, A05.B, B06 …). The dashboard's 📍 Right Now draws one box from each. pick = the choice's place in the DATA, never
+   the letter on this student's screen. */
+function logAnswers(parts) {
+  parts.forEach(p => logEvent('answer', { id: p.id, ok: p.right, pick: p.pick }));
 }
 
 function logEvent(kind, extra) {
@@ -889,15 +1007,20 @@ function logEvent(kind, extra) {
    A big colored label pinned to the top of the test screens naming
    the form or part this student is on, so Mr. O can read it from
    across the room (Marcos 10/20). show() calls syncFormLabel(). */
-const PART_LABEL = { W: ['🔥', 'Step 1 · Warm Up', 'orange'], R: ['📘', 'Step 2 · Review', 'blue'], A: ['📝', 'Step 3 · Test A', 'purple'], B: ['📝', 'Step 4 · Test B', 'green'] };
+const PART_LABEL = { W: ['🔥', 'Step 1 · Warm Up', 'orange'], R: ['🌱', 'Step 2 · Practice', 'blue'], A: ['📝', 'Step 3 · Test A', 'purple'], B: ['📝', 'Step 4 · Test B', 'green'] };
 const retakeTag = form => (app.isRetake && isTest(form) ? ' — Retake' : '');
 function partLabel(form) { const p = PART_LABEL[form]; return p ? `${p[0]} ${p[1]}${retakeTag(form)}` : ''; }
 function syncFormLabel(screenId) {
   if (!window.FormLabel) return;
   const f = app.currentForm;
-  if (!f || !PART_LABEL[f] || !['passage-screen', 'quiz-screen', 'end-screen'].includes(screenId)) return FormLabel.hide();
+  if (!f || !PART_LABEL[f] || !['cards-screen', 'passage-screen', 'quiz-screen', 'end-screen'].includes(screenId)) return FormLabel.hide();
   FormLabel.show(partLabel(f), PART_LABEL[f][2]);
 }
+
+document.addEventListener('keydown', e => {
+  const m = document.getElementById('howto-modal');
+  if (e.key === 'Escape' && m && !m.classList.contains('hidden')) app.howtoClose();
+});
 
 const app = {
 
@@ -912,10 +1035,12 @@ const app = {
   streak:            0,
   missedQuestions:   [],
   currentAttemptNum: 1,
-  version:           0,       // the take (0 = take 1) of the Warm Up / Review being answered
+  version:           0,       // the take (0 = take 1) of the Warm Up / Practice being answered
   isRetake:          false,   // a test taken again with the Teacher PIN
   selectedAnswer:    null,
   ebsrSelections:    null,
+  cardsSeen:         [],      // the lesson cards gone past, by their place in IL2_CARDS
+  onCards:           false,   // the lesson cards are on the screen
   questionLocked:    false,
   timerSeconds:      0,
   timerInterval:     null,
@@ -927,13 +1052,16 @@ const app = {
 
   /* ── screens ── */
   show(id) {
-    ['start-screen','readaloud-screen','directions-screen','passage-screen','quiz-screen','end-screen','scoreboard-screen','teacher-screen','key-screen']
+    ['start-screen','readaloud-screen','directions-screen','cards-screen','passage-screen','quiz-screen','end-screen','scoreboard-screen','teacher-screen','key-screen','test-screen']
       .forEach(s => document.getElementById(s).classList.add('hidden'));
     document.getElementById(id).classList.remove('hidden');
+    // a video on a screen that is going away stops (How It Works)
+    document.querySelectorAll('video').forEach(v => { if (!document.getElementById(id).contains(v)) v.pause(); });
     syncFormLabel(id);
     window.scrollTo(0, 0);   // every new screen starts at the top
     if (id !== 'quiz-screen') document.body.classList.remove('story-active');
-    window.speechSynthesis.cancel();
+    if (id !== 'cards-screen') this.onCards = false;
+    stopActiveSpeech();   // and no next line of a card or a feedback
   },
 
   /* ── INIT ── */
@@ -967,21 +1095,36 @@ const app = {
       if (remaining <= 0) {
         clearInterval(iv);
         btn.disabled = false; btn.style.opacity = '1';
-        btn.style.cursor = 'pointer'; btn.textContent = "✅ Got It — Show Me the Directions!";
+        btn.style.cursor = 'pointer'; btn.textContent = howtoSeen() && !reviewMode ? "✅ Got It — Let's Go!" : "✅ Got It — Show Me How It Works!";
       }
     }, 1000);
   },
 
   /* ── DIRECTIONS ── */
   showDirections() {
+    // How It Works was watched to the end on this device: straight to sign-in (▶ Watch How It Works is on the menu)
+    if (!reviewMode && howtoSeen()) { this.showLogin(); return; }
     this.show('directions-screen');
     this.startInstructionsTimer();
+  },
+
+  /* ▶ Watch How It Works, again: the same video in a pop-up over the menu; ✕ (or Esc) closes it */
+  howtoOpen() {
+    stopActiveSpeech();
+    const v = document.getElementById('howto-replay');
+    howtoSources(v);
+    document.getElementById('howto-modal').classList.remove('hidden');
+    howtoPlay(v);
+  },
+  howtoClose() {
+    const v = document.getElementById('howto-replay');
+    if (v) v.pause();
+    document.getElementById('howto-modal').classList.add('hidden');
   },
 
   showLogin() {
     if (this.instructInterval) { clearInterval(this.instructInterval); this.instructInterval = null; }
     window.speechSynthesis.cancel();
-    document.querySelectorAll('.dir-text .wrd.hl').forEach(e => e.classList.remove('hl'));
     this.studentName = '';
     loggedInName = '';
     document.getElementById('resume-container').classList.add('hidden');
@@ -1001,6 +1144,7 @@ const app = {
     const loginCard = document.getElementById('login-step-card');
     if (loginCard) loginCard.classList.add('hidden');
     document.getElementById('form-select-section').classList.remove('hidden');
+    document.querySelectorAll('.student-only').forEach(el => el.classList.add('hidden'));   // the gates are not a guest's
     retakeFor = '';
     applyFormLocks(this.studentName);
     this.checkResume();
@@ -1079,14 +1223,14 @@ const app = {
       this.requestRetake(form);
       return;
     }
-    // The gates: the Review waits for 70% on the Warm Up; Test A waits for 70% on the Review; Test B waits for a
+    // The gates: the Practice waits for 70% on the Warm Up; Test A waits for 70% on the Practice; Test B waits for a
     // finished Test A. The Teacher PIN lets this one student past.
     const why = waitFor(form, this.studentName);
     if (why) {
       this.showPinModal(
-        '📘 Not Yet',
+        '🔒 Not Yet',
         `${getFirstName(this.studentName)}: ${why.charAt(0).toLowerCase() + why.slice(1)}. ` +
-        `Teachers: enter your PIN to let this student start ${form === 'R' ? 'the Review' : FORM_NAMES[form]} now.`,
+        `Teachers: enter your PIN to let this student start ${form === 'R' ? 'the Practice' : FORM_NAMES[form]} now.`,
         () => this.startSession(form)
       );
       return;
@@ -1105,10 +1249,10 @@ const app = {
   },
 
   /* ── TEACHER SCREEN (Marcos 11/8: "update the sbac reviews" — the Teacher screen of 10/28) ──
-     Teacher Access → the Teacher PIN in the page → pick a part (and a take for the Warm Up and the Review) →
-     👀 Try it as a student or ✅ Answer key. The PIN holds in this tab until ✕ Exit teacher. Nothing on the Teacher
-     screen is saved or sent, and a student's saved place on this computer is never touched. No Slide Mode: a review
-     has no lesson to put on the board, only scored questions (Marcos 10/30: Slide Mode is the teaching only). */
+     Teacher Access → the Teacher PIN in the page → pick a part (and a take for the Warm Up and the Practice) →
+     👀 Try it as a student, ✅ Answer key or 🖨️ Print the test. The PIN holds in this tab until ✕ Exit teacher. Nothing on the Teacher
+     screen is saved or sent, and a student's saved place on this computer is never touched. The lesson
+     cards: ◀ ▶ on a Warm Up's Try it steps to every one. */
   promptTeacherReview() {
     if (teacherUnlocked()) { this.openTeacher(); return; }
     this.showPinModal('🧑‍🏫 Teacher', 'Enter the Teacher PIN.', () => {
@@ -1166,45 +1310,84 @@ const app = {
   },
 
   /* ✅ Answer key: each story's title, then its questions in the data's order (a student gets the stories in their own
-     order and the choices mixed), the right answer marked ✅ — Part A and Part B, the sentence to click — and the Why
-     of EVERY choice: the right one's and what each wrong one hears */
+     order and the choices mixed), every right answer marked ✅ and the Why of EVERY choice: the right one's and what each
+     wrong one hears. Printed, its title is "SBAC Practice: Inferences (Literary) Answer Key — <part>". */
   teacherKey() {
     const t = this._teacherPick();
     const data = setOf(t.form, t.version - 1);
     const n = data.items.length;
     let k = 0;
     const label = this._teachLabel(t.form, t.version);
+    this._keyLabel = label;
     document.getElementById('key-title').textContent = `✅ Answer key · ${label}`;
     document.getElementById('key-body').innerHTML =
-      `<div class="key-print-head"><h1>${esc(SITE_TITLE)} · Answer Key — ${esc(label)}</h1>` +
-      `<p>Smarter Balanced FIAB Practice · RL.4.1 · Mr. O's 4th Grade · ${data.passages.length} stories · ${n} questions · ${bankPoints(data.items)} points · the right answer is marked ✅</p></div>` +
-      data.passages.map((P, p) => `<h2 class="key-story">📖 Story ${p + 1} of ${data.passages.length}: ${esc(P.title)}</h2>` +
+      `<div class="key-print-head"><h1>${esc(KEY_TITLE)} — ${esc(label)}</h1>` +
+      `<p>Smarter Balanced FIAB Practice · Reading · Mr. O's 4th Grade · ${data.passages.length} stories · ${n} questions · ${bankPoints(data.items)} points · the right answer is marked ✅</p></div>` +
+      data.passages.map((P, p) => `<h2 class="key-story">📖 Story ${p + 1} of ${data.passages.length}: ${rich(P.title)}</h2>` +
         data.items.filter(q => q.p === p).map(q =>
-          `<div class="key-q"><p class="key-where">Question ${++k} of ${n} · ${q.id}</p>${this._keyItemHTML(q)}</div>`).join('')).join('');
+          `<div class="key-q" data-id="${q.id}"><p class="key-where">Question ${++k} of ${n} · ${q.id}</p>${this._keyItemHTML(q)}</div>`).join('')).join('');
     this.show('key-screen');
   },
 
   _keyItemHTML(q) {
-    // every choice with its Why: the right one ✅ and why it is right; a wrong one and what the student hears
-    const list = (part, letters) => `<ul class="key-choices">${part.choices.map((c, i) =>
-      `<li class="${c === part.answer ? 'key-right' : ''}">${letters ? `<strong class="key-letter">${'ABCD'[i]}.</strong> ` : ''}${choiceHTML(c)}${c === part.answer ? ' ✅' : ''}` +
-      `${part.why && part.why[c] ? `<div class="key-why"><strong>Why:</strong> ${esc(part.why[c])}</div>` : ''}</li>`).join('')}</ul>`;
-    const hint = q.hint ? `<p class="key-note">💡 Reminder: ${esc(q.hint)}</p>` : '';
-    if (q.type === 'ebsr') {
-      const lead = d => (d.lead ? `<p class="key-ask">${esc(d.lead)}</p>` : '') + (d.quote ? `<blockquote class="key-excerpt"><p>${esc(d.quote)}</p></blockquote>` : '');
-      const excerpt = q.hot ? `<blockquote class="key-excerpt">${q.partB.excerpt.map(r => `<p>${hotParaHTML(r, q.partB.choices)}</p>`).join('')}</blockquote>` : '';
-      return `<p class="key-note">${esc(q.intro)}</p>` +
-        `<p class="key-part">Part A</p>${lead(q.partA)}<p class="key-ask">${cue(q.partA.q)}</p>${hint}${list(q.partA, !q.hot)}` +
-        `<p class="key-part">Part B</p><p class="key-ask">${cue(q.partB.q)}</p>${excerpt}${list(q.partB, !q.hot)}`;
-    }
-    const box = q.box ? `<blockquote class="key-excerpt"><p>${esc(q.box)}</p></blockquote>` : '';
-    return `${q.lead ? `<p class="key-ask">${esc(q.lead)}</p>` : ''}${box}<p class="key-ask">${cue(q.q)}</p>${hint}${list(q, true)}`;
+    // question 10 shows a student no letters, so its list has none here either
+    const list = d => `<ul class="key-choices">${d.choices.map((c, i) => {
+      const right = c === d.answer;
+      return `<li class="${right ? 'key-right' : ''}">${q.hot ? '' : `<strong class="key-letter">${'ABCD'[i]}.</strong> `}${choiceHTML(c)}${right ? ' ✅' : ''}` +
+        `${d.why && d.why[c] ? `<div class="key-why"><strong>Why:</strong> ${rich(d.why[c])}</div>` : ''}</li>`;
+    }).join('')}</ul>`;
+    const hint = q.hint ? `<p class="key-note key-hint">💡 ${hintWord(q.id.charAt(0))}: ${rich(q.hint)}</p>` : '';
+    const ask = d => (d.lead ? `<p class="key-note">${rich(d.lead)}</p>` : '') + (d.box || d.quote ? `<blockquote class="key-excerpt">${rich(d.box || d.quote)}</blockquote>` : '') +
+      `<p class="key-ask">${rich(d.q)}</p>`;
+    if (q.type !== 'ebsr') return ask(q) + hint + list(q);
+    const shown = q.hot ? `<blockquote class="key-excerpt">${q.partB.excerpt.map(r => `<p>${hotParaHTML(r, q.partB.choices, t => `<u>${t}</u>`)}</p>`).join('')}</blockquote>` +
+      '<p class="key-note">The student clicks one of these 4 sentences:</p>' : '';
+    return `<p class="key-note">${rich(q.intro)}</p>` +
+      `<p class="key-part">Part A</p>${ask(q.partA)}${hint}${list(q.partA)}` +
+      `<p class="key-part">Part B</p>${ask(q.partB)}${shown}${list(q.partB)}`;
   },
 
+  // printed, the page's own title is the key's (the name a saved PDF gets), then back
   printKey() {
+    const was = document.title;
+    document.title = `${KEY_TITLE} — ${this._keyLabel || ''}`;
     document.body.classList.add('key-printing');
     window.print();
     document.body.classList.remove('key-printing');
+    document.title = was;
+  },
+
+  /* 🖨️ Print the test (12/2): the picked part and take on paper with nothing marked, to hand out and go over afterward —
+     the stories dressed as on the site, the questions with the Answer key's numbers and letters. Only what a student
+     reads goes to test-print.js: never an answer, a Why, a reminder or a skill. Nothing is clicked on paper, so question 10
+     says "Choose" and each thing to choose has an empty circle (its choices have no letters on the site either). */
+  teacherTest() {
+    const t = this._teacherPick();
+    const data = setOf(t.form, t.version - 1);
+    const label = this._teachLabel(t.form, t.version);
+    const ask = d => [d.lead && rich(d.lead), (d.box || d.quote) && `<div class="tp-box">${rich(d.box || d.quote)}</div>`, rich(d.q).replace(/^Click (on )?the /, 'Choose the ')].filter(Boolean);
+    const parts = q => {
+      if (q.type !== 'ebsr') return [{ ask: ask(q), list: q.choices.map(choiceHTML) }];
+      const A = { label: 'Part A', lead: [rich(q.intro)], ask: ask(q.partA), list: q.partA.choices.map(choiceHTML) };
+      const B = { label: 'Part B', ask: ask(q.partB) };
+      if (!q.hot) return [A, { ...B, list: q.partB.choices.map(choiceHTML) }];
+      return [{ ...A, marks: ['', '', '', ''] }, { ...B,
+        para: q.partB.excerpt.map(r => `<p>${hotParaHTML(r, q.partB.choices, t => `<span class="tp-mark"></span> <u>${t}</u>`)}</p>`).join('') }];
+    };
+    document.getElementById('test-title').textContent = `🖨️ Print the test · ${label}`;
+    this.show('test-screen');
+    TestPrint.show(document.getElementById('test-body'), {
+      title: `${esc(SITE_TITLE)} — ${esc(label)}`,
+      sub: `Grade 4 · Reading · ${data.passages.length} stories · ${data.items.length} questions`,
+      noun: 'Story',
+      passages: data.passages.map((P, p) => ({
+        title: rich(P.title), by: P.subtitle ? `<em>${rich(P.subtitle)}</em>` : '',
+        lines: [...(P.note ? [{ k: 'by', html: `<em>${rich(P.note)}</em>` }] : []), ...P.paragraphs.map((_, i) => ({ k: 'p', n: i + 1, html: paragraphHTML(P, i) }))],
+        notes: (P.footnotes || []).map(footnoteHTML),
+        credit: P.credit ? esc(P.credit) : '',
+        items: data.items.filter(q => q.p === p).map(q => ({ n: q.n, parts: parts(q) }))
+      }))
+    });
   },
 
   backToTeacher() {
@@ -1237,9 +1420,10 @@ const app = {
     this.startSession(TEACH.form);
   },
 
-  /* ⏩ Skip the wait: opens what a student is waiting on right now — the story screen's lock, the read lock on the
+  /* ⏩ Skip the wait: opens what a student is waiting on right now — a lesson card's Next, the story screen's lock, the read lock on the
      answers, the 8 s pause before Next, the score screen's lock. Stopping the voice also lets next-waits.js go. */
   teacherSkipWait() {
+    if (this.onCards) this._openCardNext();
     stopActiveSpeech();
     if (this.passageInterval) {
       clearInterval(this.passageInterval);
@@ -1266,13 +1450,16 @@ const app = {
   },
 
   /* Go anywhere in the run (Marcos 10/28: "teacher mode should be able to go anywhere" · arrows beside the menu):
-     each story's own screen, then its questions in the order this run asks them (with the ids of the answer key).
-     A question skipped is not scored; the end screen counts only what was answered. */
+     a Warm Up story's lesson cards, each story's own screen, then its questions in the order this run asks them (with
+     the ids of the answer key). A question skipped is not scored; the end screen counts only what was answered. */
   _teachList() {
     const bank = this.currentBank || [];
     const out = [];
     bank.forEach((q, i) => {
-      if (!i || bank[i - 1].p !== q.p) out.push({ kind: 'story', p: q.p, label: `📖 Story ${q.p + 1}: ${this.currentPassages[q.p].title}` });
+      if (!i || bank[i - 1].p !== q.p) {
+        this._cardsFor(q.p).forEach((c, at) => out.push({ kind: 'card', p: q.p, at, label: `📘 Lesson card ${c.i + 1}: ${plainText(c.title)}` }));
+        out.push({ kind: 'story', p: q.p, label: `📖 Story ${q.p + 1}: ${plainText(this.currentPassages[q.p].title)}` });
+      }
       out.push({ kind: 'q', i, label: `❓ Question ${i + 1} of ${bank.length} · ${q.id}` });
     });
     return out;
@@ -1280,9 +1467,9 @@ const app = {
 
   _teachAt() {
     const onStory = !document.getElementById('passage-screen').classList.contains('hidden');
-    return this._teachList().findIndex(it => onStory
-      ? it.kind === 'story' && it.p === this.pendingPassage
-      : it.kind === 'q' && it.i === this.currentIndex);
+    return this._teachList().findIndex(it => (this.onCards ? it.kind === 'card' && it.p === this.pendingPassage && it.at === this._cardAt
+      : onStory ? it.kind === 'story' && it.p === this.pendingPassage
+        : it.kind === 'q' && it.i === this.currentIndex));
   },
 
   _teachSync() {
@@ -1301,14 +1488,17 @@ const app = {
     if (!it) return;
     stopActiveSpeech();
     ['passageInterval', 'readInterval', 'nextInterval'].forEach(t => { if (this[t]) { clearInterval(this[t]); this[t] = null; } });
-    if (it.kind === 'story') {
-      this.currentIndex = this.currentBank.findIndex(q => q.p === it.p);
-      this.shownPassage = -1;                       // → the story's own screen
-    } else {
+    this.questionLocked = false;
+    if (it.kind === 'q') {
       this.currentIndex = it.i;
       this.shownPassage = this.currentBank[it.i].p;  // → the question, its story in the side panel
+      this._enterQuestion();
+      return;
     }
-    this._enterQuestion();
+    this.currentIndex = this.currentBank.findIndex(q => q.p === it.p);
+    this.shownPassage = -1;                         // → the card, or the story's own screen
+    if (it.kind === 'card') this.showCards(it.p, it.at);
+    else this.showPassage(it.p);
   },
 
   teachStep(d) {
@@ -1330,21 +1520,10 @@ const app = {
 
   _autoAnswer() {
     const q = this.currentBank[this.currentIndex];
-    if (q.type === 'ebsr') {
-      ['A', 'B'].forEach(part => {
-        const key = part === 'A' ? 'partA' : 'partB';
-        document.querySelectorAll(`.answer-btn[data-part="${part}"]`).forEach(btn => {
-          if (btn.dataset.answer === q[key].answer) this._selectPartChoice(part, q[key].answer, btn);
-        });
-        if (q.hot && part === 'B') document.querySelectorAll('#excerpt-box .ht-sent').forEach(s => {
-          if (s.dataset.answer === q.partB.answer) this._selectHotSentence(s);
-        });
-      });
-    } else {
-      document.querySelectorAll('.answer-btn').forEach(btn => {
-        if (btn.dataset.answer === q.answer) this._selectChoice(q.answer, btn);
-      });
-    }
+    (q.type === 'ebsr' ? [['A', q.partA], ['B', q.partB]] : [['', q]]).forEach(([part, d]) =>
+      document.querySelectorAll(`#answers [data-answer]${part ? `[data-part="${part}"]` : ''}`).forEach(el => {
+        if (el.dataset.answer === d.answer) el.click();
+      }));
     setTimeout(() => this.confirmAnswer(), 600);
   },
 
@@ -1360,7 +1539,7 @@ const app = {
     this.isRetake = !!opts.retake && isTest(form);
     // a retake gets a new session id: the first try's rows on the sheet keep theirs, the retake's never land on them
     if (this.isRetake) SESSION_ID = newSessionId();
-    localStorage.setItem(IL2_SESSION_ID_KEY, SESSION_ID);
+    localStorage.setItem(SESSION_ID_KEY, SESSION_ID);
     tabSwitchCount = 0;
     const warnBanner = document.getElementById('tab-warning-banner');
     if (warnBanner) warnBanner.classList.add('hidden');
@@ -1377,7 +1556,7 @@ const app = {
     this.currentAttemptNum = reviewMode ? 1 : triesDone + 1;
 
     // NEW STORIES ON A RETRY (Marcos 10/16: "I don't want kids passing just because they remember the answers"): the
-    // Warm Up and the Review have two takes (different stories, the same kinds of question at the same spots): try 1 →
+    // Warm Up and the Practice have two takes (different stories, the same kinds of question at the same spots): try 1 →
     // take 1, try 2 → take 2, then they alternate. "Try" = this student's finished tries (they follow the student,
     // spot-sync.js). The take rides in the start event (v) and the save. The tests have one.
     const count = versionCount(form);
@@ -1385,40 +1564,21 @@ const app = {
     if (this._teachVersion) { this.version = Math.min(this._teachVersion, count) - 1; this._teachVersion = null; }   // 👀 Try it
     const formData = setOf(form, this.version);
     this.currentPassages = formData.passages;
+    // The lesson cards teach on the first try of the Warm Up; after that they count as seen (the story screen has a button)
+    this.cardsSeen = this.version === 0 && !triesDone ? [] : (window.IL2_CARDS || []).map((c, i) => i);
 
-    // Each student's own order (asked 11/18: "rotate the order of the passages, keep the order for each set of
-    // passage questions, but rotate the answer choices per question"): the stories rotate (1-2-3, 2-3-1 or
-    // 3-1-2), each story's questions stay in the real test's order, and every question's choices are mixed — but
-    // question 10's sentences to click stay where the story has them. Items never leave their own story, so the
-    // story panel never flips between stories. The whole bank is saved with the student's place (and spot-sync
-    // copies it to the sheet), so a resume, on any computer, brings back the same order.
-    const mix = list => { const out = [...list]; shuffle(out); return out; };
-    const shuffleChoices = q => {
-      if (q.type === 'ebsr') {
-        return { ...q,
-          partA: { ...q.partA, choices: mix(q.partA.choices) },
-          partB: q.hot ? { ...q.partB, choices: [...q.partB.choices] }   // click a sentence: the story's order
-            : { ...q.partB, choices: mix(q.partB.choices) } };
-      }
-      return { ...q, choices: mix(q.choices) };
-    };
-
-    const nP = this.currentPassages.length;
-    const first = reviewMode ? 0 : Math.floor(Math.random() * nP);
-    const bank = [];
-    for (let k = 0; k < nP; k += 1) {
-      const pIdx = (first + k) % nP;
-      bank.push(...formData.items.filter(it => it.p === pIdx).map(shuffleChoices));
-    }
-    this.currentBank = bank;
+    // Each student's own order, the same on any computer (studentBank: from the name and the set). The whole bank is
+    // saved with the student's place too (and spot-sync copies it to the sheet), so a resume brings back exactly it.
+    this.currentBank = reviewMode ? formData.items.map(q => ({ ...q })) : studentBank(this.studentName, form, this.version);
+    this.picks = {};
 
     const banner = document.getElementById('review-mode-banner');
     if (banner) {
       banner.classList.toggle('hidden', !reviewMode);
       const label = banner.querySelector('span');
       if (label) label.textContent = reviewAutoRun
-        ? '🔍 Teacher Review Mode — auto-run'
-        : '🔍 Teacher Review Mode — tap Next to advance';
+        ? '🔍 Teacher mode — auto-run'
+        : '🔍 Teacher mode — tap Next to advance';
     }
 
     logEvent('start', Object.assign({ v: this.version + 1 }, this.isRetake ? { retake: true } : {}));
@@ -1426,15 +1586,17 @@ const app = {
     this._enterQuestion();
   },
 
-  /* ── PASSAGE GATE ───────────────────────────────────
+  /* ── STORY GATE ─────────────────────────────────────
      Every item knows which story it belongs to. Before
      the first item of a story, the whole story gets its
-     own screen; after that the side panel carries it. */
+     own screen (on a first Warm Up its lesson cards come
+     before that); after that the side panel carries it. */
   _enterQuestion() {
     const q = this.currentBank[this.currentIndex];
     if (!q) { this._finishSession(); return; }
     if (q.p !== this.shownPassage) {
-      this.showPassage(q.p);
+      if (this._cardsLeft(q.p).length) this.showCards(q.p);
+      else this.showPassage(q.p);
       return;
     }
     this.show('quiz-screen');
@@ -1449,14 +1611,15 @@ const app = {
     if (TEACH) this._teachSync();
 
     const count = this.currentBank.filter(it => it.p === pIdx).length;
-    document.getElementById('passage-progress').textContent =
-      `Story ${[...new Set(this.currentBank.map(it => it.p))].indexOf(pIdx) + 1} of ${this.currentPassages.length}`;
+    document.getElementById('passage-progress').textContent = this._passageOf(pIdx);
     document.getElementById('passage-qcount').textContent =
       `${count} question${count === 1 ? '' : 's'} coming up`;
+    document.getElementById('cards-again-btn').classList.toggle('hidden', !this._cardsFor(pIdx).length);
 
     document.getElementById('passage-body').innerHTML = `
+      <div class="read-first"><button class="speak-btn para-speak-btn" onclick="speakNear(this)" title="Read this line aloud" aria-label="Read this line aloud">🔊</button><span class="read-text">Read the story and answer the questions.</span></div>
       <div class="passage-title-card">
-        <h2 class="passage-title">${esc(passage.title)}</h2>
+        <div class="passage-title-row">${PARA_SPEAK('Read the title aloud')}<h2 class="passage-title para-text">${rich(passage.title)}</h2></div>
         ${storySubtitleHTML(passage)}
       </div>
       ${storyNoteHTML(passage)}
@@ -1465,6 +1628,147 @@ const app = {
       ${storyCreditHTML(passage)}`;
 
     this.startPassageTimer();
+  },
+
+  // "Story 1 of 3": its place in this student's order, not in the data's
+  _passageOf(pIdx) {
+    return `Story ${[...new Set(this.currentBank.map(it => it.p))].indexOf(pIdx) + 1} of ${this.currentPassages.length}`;
+  },
+
+  /* ── LESSON CARDS (the Warm Up) ──────────────────────
+     Each story's cards (data/il2_cards.js) come before its screen on the first try, one card at a time. The card reads
+     itself line by line, each word lighting up; every line has its own 🔊 too. Next opens when the voice reaches the end
+     of the card — or, on a device with no voice, after a wait long enough to read it. Not scored. cardsSeen keeps the
+     cards gone past, so a student who leaves comes back to the next one. On a later try they are skipped, and
+     "📘 See the lesson cards" on the story screen opens them (again = true: 📖 Back to the story is always there). */
+  _cardsFor(pIdx) {
+    if (!isWarmUp(this.currentForm)) return [];
+    return cardsBefore(this.currentBank, pIdx);
+  },
+  _cardsLeft(pIdx) { return this._cardsFor(pIdx).filter(c => !this.cardsSeen.includes(c.i)); },
+
+  showCards(pIdx, at, again = false) {
+    this.pendingPassage = pIdx;
+    this._cards = this._cardsFor(pIdx);
+    this._cardsAgain = again;
+    this._cardAt = at != null ? at : this._cards.length - this._cardsLeft(pIdx).length;
+    this.show('cards-screen');
+    this.onCards = true;
+    document.getElementById('cards-back-btn').classList.toggle('hidden', !again);
+    this._renderCard();
+    submitScorePartial();   // 📍 Right Now: on the lesson cards
+  },
+  // from the story screen's button; the story's wait goes on behind the cards
+  cardsAgain() { this.showCards(this.pendingPassage, 0, true); },
+
+  _leaveCards() {
+    clearTimeout(this._cardUnlock);
+    if (this._cardsAgain) { this.show('passage-screen'); if (TEACH) this._teachSync(); }
+    else this.showPassage(this.pendingPassage);
+    submitScorePartial();   // 📍 Right Now: past the cards
+  },
+
+  _cardBlockHTML(b) {
+    const block = (cls, says, icon = '') => `<div class="lc-block ${cls}">
+        <button class="speak-btn para-speak-btn" onclick="speakNear(this)" title="Read this aloud" aria-label="Read this aloud">🔊</button>${icon}
+        <div class="lc-words">${says.map(h => `<p class="read-text">${h}</p>`).join('')}</div></div>`;
+    const badge = t => `<span class="lc-badge" aria-hidden="true">${t}</span>`;
+    if (b.term)  return block('lc-term', [`<strong>${rich(b.term)}</strong> means ${rich(b.means)}`]);
+    if (b.steps) return b.steps.map((t, i) => block('lc-step', [rich(t)], badge(i + 1))).join('');
+    if (b.ask)   return block('lc-ask', [rich(b.ask)]);
+    if (b.good)  return block('lc-good', [`<strong>${rich(b.good)}</strong>`, rich(b.why)], badge('✔'));
+    if (b.bad)   return block('lc-bad', [`<strong>${rich(b.bad)}</strong>`, rich(b.why)], badge('✘'));
+    if (b.quote) return block('lc-quote', [].concat(b.quote).map(rich));   // one line or several
+    return b.p ? block('lc-p', [rich(b.p)]) : '';
+  },
+
+  _renderCard() {
+    stopActiveSpeech();
+    clearTimeout(this._cardUnlock);
+    const c = this._cards[this._cardAt];
+    const box = document.getElementById('learn-card');
+    document.getElementById('cards-progress').textContent = `📘 Lesson card ${this._cardAt + 1} of ${this._cards.length}`;
+    document.getElementById('cards-then').textContent = `Then: ${this._passageOf(this.pendingPassage)}`;
+    box.innerHTML = `
+      <div class="lc-top">
+        <button class="speak-btn" id="lc-speak" onclick="app.speakCard()" title="Hear this whole card" aria-label="Hear this whole card">🔊</button>
+        <h2 class="lc-title read-text">${rich(c.title)}</h2>
+      </div>
+      ${c.blocks.map(b => this._cardBlockHTML(b)).join('')}
+      <div class="lc-note" id="lc-note" aria-live="polite">Listen to the end of the card. Then the button opens.</div>
+      <div class="lc-btns">
+        ${this._cardAt > 0 ? '<button class="action-btn lc-back" onclick="app.prevCard()">⬅️ Card before this</button>' : ''}
+        <button id="lc-next" class="action-btn" onclick="app.nextCard()" disabled>⏳ Listen first…</button>
+      </div>`;
+    window.scrollTo(0, 0);
+    this.saveProgress();
+    if (TEACH) this._teachSync();
+    if (reviewMode || this.cardsSeen.includes(c.i)) this._openCardNext();   // heard before
+    // Only a device with NO voice (nothing started within 4 s) gets Next after a wait long enough to read the card
+    const words = Array.from(box.querySelectorAll('.read-text'), el => el.textContent).join(' ').split(/\s+/).length;
+    this._cardHeard = false;
+    this._cardUnlock = setTimeout(() => {
+      if (!this._cardHeard) this._cardUnlock = setTimeout(() => this._openCardNext(), Math.min(40000, Math.max(10000, words * 450)) - LISTEN_START_WAIT);
+    }, LISTEN_START_WAIT);
+    const speaker = document.getElementById('lc-speak');
+    setTimeout(() => { if (speaker.isConnected && this.onCards && !document.hidden && !activeSpeakBtn) this.speakCard(); }, 250);
+  },
+
+  /* Reads the whole card, one line at a time, lighting each word */
+  speakCard() {
+    const btn = document.getElementById('lc-speak');
+    const note = document.getElementById('lc-note');
+    if (activeSpeakBtn !== btn) {
+      btn.classList.remove('lc-pulse');
+      note.classList.remove('lc-stopped');
+    }
+    speakLines(btn, document.querySelectorAll('#learn-card .lc-title, #learn-card .lc-words .read-text'), {
+      voice: () => { this._cardHeard = true; },
+      done: () => this._openCardNext(),
+      stopped: () => { if (btn.isConnected) this._cardStoppedEarly(btn, note); }
+    });
+  },
+
+  _openCardNext() {
+    clearTimeout(this._cardUnlock);
+    const btn = document.getElementById('lc-next');
+    if (!btn || !btn.disabled) return;
+    btn.disabled = false;
+    btn.textContent = this._cardAt + 1 < this._cards.length ? 'Next card ➡️' : this._cardsAgain ? '📖 Back to the story' : '📖 Go to the story ➡️';
+    document.getElementById('lc-speak').classList.remove('lc-pulse');
+    const note = document.getElementById('lc-note');
+    note.classList.remove('lc-stopped');
+    note.textContent = '✅ You can go on.';
+  },
+
+  /* Stopped before the end (⏹, or another 🔊): Next stays shut, the 🔊 at the top pulses, and the note says what to do — read
+     aloud as soon as nothing else is reading, never after the student left (Marcos 10/30: "Yes, read it aloud") */
+  _cardStoppedEarly(speaker, note) {
+    if (!document.getElementById('lc-next').disabled) return;
+    speaker.classList.add('lc-pulse');
+    note.classList.add('lc-stopped');
+    note.innerHTML = `<button class="speak-btn para-speak-btn" onclick="speakNear(this)" title="Read this aloud" aria-label="Read this aloud">🔊</button><span class="read-text">👆 Tap the 🔊 speaker at the top to hear the whole card. Then the button opens.</span>`;
+    const say = tries => {
+      if (!note.isConnected || !note.classList.contains('lc-stopped') || activeSpeakBtn === speaker) return;
+      if (readAloudHushed || document.hidden || !note.getClientRects().length) return;
+      if (activeSpeakBtn || window.speechSynthesis.speaking) { if (tries < 100) setTimeout(() => say(tries + 1), 300); return; }
+      speakNear(note.querySelector('.speak-btn'));
+    };
+    setTimeout(() => say(0), 300);
+  },
+
+  nextCard() {
+    const i = this._cards[this._cardAt].i;
+    if (!this.cardsSeen.includes(i)) this.cardsSeen = [...this.cardsSeen, i];
+    if (this._cardAt + 1 < this._cards.length) { this._cardAt += 1; this._renderCard(); return; }
+    this.saveProgress();
+    this._leaveCards();
+  },
+
+  prevCard() {
+    if (this._cardAt <= 0) return;
+    this._cardAt -= 1;
+    this._renderCard();
   },
 
   startPassageTimer() {
@@ -1527,7 +1831,7 @@ const app = {
       if (this.studentName && data.studentName === this.studentName) {
         rc.classList.remove('hidden');
         document.getElementById('resume-detail').textContent =
-          `${FORM_NAMES[data.currentForm]}${data.retake ? ' (Retake)' : ''} — Q${Math.min(data.currentIndex + 1, data.currentBank.length)} of ${data.currentBank.length}`;
+          `${FORM_NAMES[data.currentForm]}${data.retake ? ' (Retake)' : ''} — ${this._savedPlace(data)}`;
         if (formSelect) formSelect.classList.add('hidden');
         markSchoolResume();   // a test outside the school day: Resume shut
       } else {
@@ -1538,6 +1842,14 @@ const app = {
       rc.classList.add('hidden');
       if (formSelect && this.studentName) formSelect.classList.remove('hidden');
     }
+  },
+
+  // "Question 5 of 10", or the lesson card a first Warm Up stopped at
+  _savedPlace(data) {
+    const at = Math.min(data.currentIndex, data.currentBank.length - 1), q = data.currentBank[at];
+    const cards = data.currentForm === 'W' && data.shownPassage !== q.p ? cardsBefore(data.currentBank, q.p) : [];
+    const next = cards.findIndex(c => !(data.cardsSeen || []).includes(c.i));
+    return next >= 0 ? `📘 Lesson card ${next + 1} of ${cards.length}` : `Question ${at + 1} of ${data.currentBank.length}`;
   },
 
   resumeSession() {
@@ -1557,11 +1869,13 @@ const app = {
     this.score          = saved.score;
     this.streak         = saved.streak || 0;
     this.missedQuestions = saved.missedQuestions || [];
+    this.picks          = saved.picks || {};
+    this.cardsSeen      = saved.cardsSeen || [];
     this.timerSeconds   = saved.timerSeconds || 0;
     this.currentAttemptNum = saved.currentAttemptNum || 1;
     this.events = saved.events || [];
     this.startedAt = saved.startedAt || new Date().toISOString();
-    if (saved.sessionId) { SESSION_ID = saved.sessionId; localStorage.setItem(IL2_SESSION_ID_KEY, SESSION_ID); }   // the same try's rows
+    if (saved.sessionId) { SESSION_ID = saved.sessionId; localStorage.setItem(SESSION_ID_KEY, SESSION_ID); }   // the same try's rows
     logEvent('resume');
     this.startTimer();
     this._enterQuestion();
@@ -1577,6 +1891,8 @@ const app = {
       score:           this.score,
       streak:          this.streak,
       missedQuestions: this.missedQuestions,
+      picks:           this.picks || {},   // each answered part's pick: the choice's place in the DATA, never a letter
+      cardsSeen:       this.cardsSeen || [],   // the lesson cards gone past (spot-sync.js counts them as progress too)
       timerSeconds:    this.timerSeconds,
       currentAttemptNum: this.currentAttemptNum,
       events: this.events,
@@ -1624,43 +1940,32 @@ const app = {
     if (el) el.textContent = `${m}:${s}`;
   },
 
-  /* ── INSTRUCTIONS LOCK (15s) ── */
+  /* ── HOW IT WORKS LOCK: "I'm Ready" opens when the video ends (was a 15 s wait over written directions) ── */
   startInstructionsTimer() {
     if (this.instructInterval) { clearInterval(this.instructInterval); this.instructInterval = null; }
     const btn   = document.getElementById('ready-btn');
-    const fill  = document.getElementById('instruct-fill');
-    const count = document.getElementById('instruct-count');
-    if (!btn) return;
-    if (reviewMode) {
+    const video = document.getElementById('howto-video');
+    const wait  = document.getElementById('howto-wait');
+    if (!btn || !video) return;
+    howtoSources(video);
+    const open = () => {
       btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer';
-      btn.textContent = "✅ Got It — Let's Begin!";
-      return;
-    }
-    btn.disabled = true;
-    btn.style.opacity = '0.45';
-    btn.style.cursor  = 'not-allowed';
-    if (count) count.textContent = INSTRUCT_SECS;
-    if (fill) {
-      fill.style.transition = 'none';
-      fill.style.width = '100%';
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        fill.style.transition = `width ${INSTRUCT_SECS}s linear`;
-        fill.style.width = '0%';
-      }));
-    }
-    let remaining = INSTRUCT_SECS;
-    this.instructInterval = setInterval(() => {
-      remaining--;
-      if (count) count.textContent = remaining;
-      if (remaining <= 0) {
-        clearInterval(this.instructInterval);
-        this.instructInterval = null;
-        btn.disabled = false;
-        btn.style.opacity = '1';
-        btn.style.cursor  = 'pointer';
-        btn.textContent   = "✅ Got It — Let's Begin!";
-      }
-    }, 1000);
+      btn.textContent = "✅ I'm Ready — Let's Begin!";
+      if (wait) wait.classList.add('hidden');
+    };
+    if (reviewMode) { open(); return; }
+    btn.disabled = true; btn.style.opacity = '0.45'; btn.style.cursor = 'not-allowed';
+    btn.textContent = '⏳ Watch the video first…';
+    if (wait) wait.classList.remove('hidden');
+    // no skipping ahead the first time: a jump past what has played goes back to it
+    let furthest = 0;
+    video.ontimeupdate = () => { if (!video.seeking && video.currentTime > furthest) furthest = video.currentTime; };
+    video.onseeking = () => { if (!howtoSeen() && video.currentTime > furthest + 1) video.currentTime = furthest; };
+    video.onended = () => {
+      try { localStorage.setItem(HOWTO_SEEN_KEY, '1'); } catch (e) { /* private mode: it just plays again next time */ }
+      open();
+    };
+    howtoPlay(video);
   },
 
   /* ── READING LOCK TIMER (15s) ── */
@@ -1757,15 +2062,13 @@ const app = {
 
     this._renderStreak();
 
-    // Above the question: question 7's "Read the paragraph." and the paragraph (its own 🔊)
+    // question 7: "Read the paragraph." and the paragraph, set off above the question
     const leadEl = document.getElementById('question-lead');
-    leadEl.innerHTML = q.type !== 'ebsr' && (q.lead || q.box) ? this._leadHTML(q.lead, q.box, 'q-box') : '';
+    leadEl.innerHTML = this._leadHTML(q);
     leadEl.classList.toggle('hidden', !leadEl.innerHTML);
 
-    // The question: the stem with its cue words bold; on a two-part question, the real test's intro line (each part
-    // carries its own question in its block). Question 9 says "The following question has two parts." (the proctor, A1)
-    const qtEl = document.getElementById('question-text');
-    qtEl.innerHTML = q.type === 'ebsr' ? esc(q.intro || 'This question has two parts. First, answer part A. Then, answer part B.') : cue(q.q);
+    // The question; on a two-part question, the real test's intro line (each part carries its own question in its block)
+    document.getElementById('question-text').innerHTML = rich(q.type === 'ebsr' ? q.intro : q.q);
 
     // Reset feedback / buttons
     const fb = document.getElementById('feedback');
@@ -1773,17 +2076,20 @@ const app = {
     fb.style.display = 'none';
     fb.textContent = '';
 
-    document.getElementById('confirm-btn').classList.add('hidden');
+    const confirmBtn = document.getElementById('confirm-btn');
+    confirmBtn.classList.add('hidden');
+    confirmBtn.textContent = "✅ That's My Answer!";
     document.getElementById('next-btn').classList.add('hidden');
     document.getElementById('next-timer-bar').classList.add('hidden');
 
-    // Build the answer area — plain multiple choice or a two-part question
+    // Build the answer area for this kind of question
     this.selectedAnswer = null;
     this.ebsrSelections = null;
     this.questionLocked = false;
     const wrap = document.getElementById('answers');
     wrap.innerHTML = '';
     wrap.className = 'options-grid';
+    wrap.setAttribute('role', q.type === 'mc' ? 'radiogroup' : 'group');
     const hintSlot = document.getElementById('hint-slot');
     hintSlot.innerHTML = '';
 
@@ -1792,54 +2098,68 @@ const app = {
     else {
       hint = this._hintEl(q);
       if (hint) hintSlot.appendChild(hint);
-      this._renderChoices(q, wrap, q.choices, null, q.n === 1);
+      this._renderList(q, wrap, q, '');
     }
 
     submitScorePartial();   // 📍 Right Now: a row at every question (Marcos 11/18), not every 5th
     this.saveProgress();
     this.startReadTimer();
     // 💡 THE REMINDER READS ITSELF (the Warm Up only): open on the screen and read aloud as the question appears
-    if (hint) { const btn = hint.querySelector('.speak-btn'); setTimeout(() => { if (btn.isConnected && activeSpeakBtn !== btn) speakSpans(btn, hint.querySelector('.hint-text'), READ_RATE); }, 300); }
+    if (hint && isWarmUp(this.currentForm)) { const btn = hint.querySelector('.speak-btn'); setTimeout(() => { if (btn.isConnected && activeSpeakBtn !== btn) speakSpans(btn, hint.querySelector('.hint-text'), READ_RATE); }, 300); }
   },
 
-  /* "Read the paragraph." / "Read the sentence from the passage." on its own line, then the story's words set off on their
-     own (question 7's paragraph, question 3's sentence), with a 🔊 that reads them */
-  _leadHTML(lead, words, cls) {
-    return (lead ? `<p class="q-lead">${esc(lead)}</p>` : '') +
-      (words ? `<div class="${cls}"><button class="speak-btn para-speak-btn" onclick="speakSpans(this, this.nextElementSibling, READ_RATE)" title="Read this aloud">🔊</button><span class="para-text">${esc(words)}</span></div>` : '');
+  /* "Read the paragraph." / "Read the sentence from the passage." on its own line, then the story's words set off below it
+     (question 7's paragraph, question 3's sentence), each with its 🔊. d = the question, or its Part A */
+  _leadHTML(d) {
+    const row = (cls, title, html) => `<div class="${cls}"><button class="speak-btn para-speak-btn" onclick="speakNear(this)" title="${title}" aria-label="${title}">🔊</button><span class="read-text">${html}</span></div>`;
+    return (d.lead ? row('q-lead', 'Read this line aloud', rich(d.lead)) : '') +
+      (d.box ? row('q-box', 'Read the paragraph aloud', rich(d.box)) : '') +
+      (d.quote ? row('q-box', 'Read the sentence aloud', rich(d.quote)) : '');
   },
 
-  /* 💡 Reminder (Warm Up only): a box with its own 🔊, open from the start (never behind a button) */
+  /* 💡 The Warm Up's reminder: a box with its own 🔊, open from the start. The Practice: "💡 Show the hint" opens the same
+     box and reads it. The tests: neither. */
   _hintEl(q) {
-    if (!reminders(this.currentForm) || !q.hint) return null;
+    const word = hintWord(this.currentForm);
+    if (!word || !q.hint) return null;
     const box = document.createElement('div');
     box.className = 'hint-box';
-    box.innerHTML = `<button class="speak-btn" title="Read the reminder aloud">🔊</button><span class="hint-text"><span aria-hidden="true">💡</span> Reminder: ${esc(q.hint)}</span>`;
-    const btn = box.querySelector('.speak-btn');
-    btn.onclick = () => speakSpans(btn, box.querySelector('.hint-text'), READ_RATE);
-    return box;
+    box.innerHTML = `<button class="speak-btn" title="Read the ${word.toLowerCase()} aloud" aria-label="Read the ${word.toLowerCase()} aloud">🔊</button><span class="hint-text"><span aria-hidden="true">💡</span> ${word}: ${rich(q.hint)}</span>`;
+    const speaker = box.querySelector('.speak-btn');
+    speaker.onclick = () => speakSpans(speaker, box.querySelector('.hint-text'), READ_RATE);
+    if (isWarmUp(this.currentForm)) return box;
+    const ask = document.createElement('div');
+    ask.innerHTML = '<button type="button" class="hint-btn">💡 Show the hint</button>';
+    ask.firstChild.onclick = () => { ask.replaceChildren(box); speaker.onclick(); };
+    return ask;
   },
 
   /* ── MULTIPLE CHOICE ────────────────────────────────
-     `part` is null for a plain item, or 'A' / 'B' inside
-     an EBSR so the two blocks select independently. */
-  _renderChoices(q, wrap, choices, part, longChoices, noLetters) {
-    choices.forEach((text, i) => {
+     d is the question, or one part of a two-part question;
+     part is '' or 'A' / 'B', so the two blocks select on
+     their own. A choice that is the story's own words is set
+     in the story's type. Question 10's statements have no
+     letters, as on the real test. Each button carries the
+     choice's place in the DATA (data-idx), never its screen
+     letter. */
+  _renderList(q, wrap, d, part) {
+    d.choices.forEach((text, i) => {
       const row = document.createElement('div');
       row.className = 'answer-row';
 
       const btn = document.createElement('button');
-      btn.className = 'answer-btn' + (longChoices ? ' excerpt-choice' : '') + (noLetters ? ' ht-statement' : '');
+      btn.className = 'answer-btn' + (isQuoted(q, part) ? ' excerpt-choice' : '') + (q.hot ? ' ht-statement' : '');
       btn.dataset.answer = text;
+      btn.dataset.idx = String(dataIndexOf(this.currentForm, this.version, q.id, part, text));
       if (part) btn.dataset.part = part;
-      btn.innerHTML = noLetters ? `<span class="choice-text">${choiceHTML(text)}</span>`   // a statement to click, no letter (question 10)
-        : `<strong>${['A','B','C','D'][i]}.</strong>&nbsp;<span class="choice-text">${choiceHTML(text)}</span>`;
-      btn.onclick = () => part ? this._selectPartChoice(part, text, btn) : this._selectChoice(text, btn);
+      btn.innerHTML = `${q.hot ? '' : `<strong>${'ABCD'[i]}.</strong>&nbsp;`}<span class="choice-text">${choiceHTML(text)}</span>`;
+      btn.onclick = () => (part ? this._selectPartChoice(part, text, btn) : this._selectChoice(text, btn));
 
       const speakBtn = document.createElement('button');
       speakBtn.className = 'choice-speak-btn';
       speakBtn.textContent = '🔊';
       speakBtn.title = 'Read this choice aloud';
+      speakBtn.setAttribute('aria-label', q.hot ? 'Read this choice aloud' : `Read choice ${'ABCD'[i]} aloud`);
       speakBtn.onclick = e => {
         e.stopPropagation();
         speakSpans(speakBtn, btn.querySelector('.choice-text'), READ_RATE);
@@ -1852,18 +2172,52 @@ const app = {
     });
   },
 
+  /* ── QUESTION 10, PART B ─────────────────────────────
+     The story's own paragraphs again, one 🔊 each, and only the 4
+     sentences can be clicked (hotParaHTML). They are words inside
+     a paragraph, so each is a span that acts like a radio button:
+     a click, or Enter / Space with the keyboard. The words are
+     split for the read-aloud here, once, so a 🔊 never re-draws a
+     sentence a student already picked. */
+  _renderHotText(q, wrap, d) {
+    const box = document.createElement('div');
+    box.className = 'excerpt-box';
+    box.setAttribute('role', 'radiogroup');
+    box.setAttribute('aria-label', 'Click one sentence');
+    const sentence = (html, k) => `<span class="ht-sent" role="radio" aria-checked="false" tabindex="0" data-part="B" data-idx="${k}">${html}</span>`;
+    box.innerHTML = '<div class="excerpt-label">📄 From the story · click one sentence</div>' + d.excerpt.map((runs, i) =>
+      `<p class="excerpt-para">${PARA_SPEAK(`Read paragraph ${d.excerptAt + i + 1} aloud`)}<span class="para-text">${wrapWords(hotParaHTML(runs, d.choices, sentence))}</span></p>`).join('');
+    box.querySelectorAll('.ht-sent').forEach(el => {
+      el.dataset.answer = d.choices[Number(el.dataset.idx)];
+      el.onclick = () => this._selectHotSentence(el);
+      el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this._selectHotSentence(el); } };
+    });
+    wrap.appendChild(box);
+  },
+
+  // One pick; a click on another sentence moves it. (A locked button ignores a click by itself; a span has to be told.)
+  _selectHotSentence(el) {
+    if (this.questionLocked || el.disabled) return;
+    document.querySelectorAll('#answers .ht-sent').forEach(x => {
+      x.classList.toggle('selected', x === el);
+      x.setAttribute('aria-checked', String(x === el));
+    });
+    this.ebsrSelections.B = el.dataset.answer;
+  },
+
   /* ── EBSR · PART A + PART B ──────────────────────────
      Both parts render on one screen, the way SBAC shows
      them, and both must be answered before confirm. Each
      part is scored and reported on its own, so a student
      who names the right inference but picks the wrong
-     evidence still earns the point they earned.
-     Question 3's Part A: "Read the sentence from the passage.", the sentence on its own line, then the question.
-     Question 10: Part A's statements have no letters; Part B's question, then the re-shown paragraphs in which only
-     the 4 sentences can be clicked. The 💡 reminder (Warm Up) sits under Part A's question. Returns it. */
+     evidence still earns the point they earned (his choice).
+     Question 3's Part A opens with the sentence it asks about.
+     The 💡 reminder or hint sits under Part A's question.
+     Part B's choices are the story's own words; question 10's
+     are clicked inside its paragraphs. Returns the reminder. */
   _renderEbsr(q, wrap) {
     this.ebsrSelections = { A: null, B: null };
-    wrap.className = 'options-grid ebsr-item';
+    wrap.classList.add('ebsr-item');
     let hint = null;
 
     [['A', q.partA], ['B', q.partB]].forEach(([part, data]) => {
@@ -1876,18 +2230,14 @@ const app = {
       label.textContent = 'Part ' + part;
       block.appendChild(label);
 
-      if (data.lead || data.quote) {
-        const lead = document.createElement('div');
-        lead.className = 'ebsr-lead';
-        lead.innerHTML = this._leadHTML(data.lead, data.quote, 'q-quote');
-        block.appendChild(lead);
-      }
+      const lead = this._leadHTML(data);
+      if (lead) block.insertAdjacentHTML('beforeend', `<div class="ebsr-lead">${lead}</div>`);
 
       const qRow = document.createElement('div');
       qRow.className = 'ebsr-q-row';
       const qText = document.createElement('div');
       qText.className = 'ebsr-q';
-      qText.innerHTML = cue(data.q);
+      qText.innerHTML = rich(data.q);
       const qSpeak = document.createElement('button');
       qSpeak.className = 'speak-btn';
       qSpeak.textContent = '🔊';
@@ -1902,23 +2252,11 @@ const app = {
         if (hint) block.appendChild(hint);
       }
 
-      if (q.hot && part === 'B') {
-        const ex = document.createElement('div');
-        ex.id = 'excerpt-box';
-        ex.className = 'excerpt-box ht-excerpt';
-        ex.innerHTML = `<div class="excerpt-label">📄 From the story · click one sentence</div>` +
-          data.excerpt.map(runs =>
-            `<p class="excerpt-para">
-               <button class="speak-btn para-speak-btn" onclick="speakParagraph(this)" title="Read this paragraph aloud">🔊</button>
-               <span class="para-text">${hotParaHTML(runs, data.choices)}</span>
-             </p>`).join('');
-        block.appendChild(ex);
-      } else {
-        const choiceWrap = document.createElement('div');
-        choiceWrap.className = 'ebsr-choices';
-        this._renderChoices(q, choiceWrap, data.choices, part, part === 'B', q.hot && part === 'A');
-        block.appendChild(choiceWrap);
-      }
+      const choiceWrap = document.createElement('div');
+      choiceWrap.className = 'ebsr-choices';
+      if (q.hot && part === 'B') this._renderHotText(q, choiceWrap, data);
+      else this._renderList(q, choiceWrap, data, part);
+      block.appendChild(choiceWrap);
 
       wrap.appendChild(block);
     });
@@ -1939,13 +2277,6 @@ const app = {
     btn.classList.add('selected');
   },
 
-  _selectHotSentence(el) {
-    if (this.questionLocked || !this.ebsrSelections || el.classList.contains('locked-choice')) return;
-    document.querySelectorAll('#excerpt-box .ht-sent').forEach(s => { s.classList.remove('selected'); s.setAttribute('aria-checked', 'false'); });
-    el.classList.add('selected'); el.setAttribute('aria-checked', 'true');
-    this.ebsrSelections.B = el.dataset.answer;
-  },
-
   _renderStreak() {
     const el = document.getElementById('streak-bar');
     if (this.streak >= 3) {
@@ -1964,134 +2295,107 @@ const app = {
       el.className = 'answer-warning';
       document.getElementById('answers').appendChild(el);
     }
+    el.setAttribute('role', 'status');
     el.textContent = msg;
     el.classList.remove('hidden');
     clearTimeout(this._warnTimer);
     this._warnTimer = setTimeout(() => el.classList.add('hidden'), 2600);
   },
 
+  /* The scored parts of the question on the screen with what the student picked: one, or Part A and Part B.
+     null = something is still missing, and the student is told what. */
+  _answered(q) {
+    const part = (label, data, picked, idx) => ({ id: label ? `${q.id}.${label}` : q.id, label, data, picked, right: picked === data.answer,
+      pick: dataIndexOf(this.currentForm, this.version, q.id, label, picked), skill: skillFor(q, idx) });
+    if (q.type === 'ebsr') {
+      const { A, B } = this.ebsrSelections;
+      if (A && B) return [part('A', q.partA, A, 0), part('B', q.partB, B, 1)];
+      // question 10's Part B has no list: say where its answer is
+      this._warn(q.hot && A ? '⚠️ For Part B, click one sentence in the paragraphs.' : '⚠️ Answer both Part A and Part B before you confirm.');
+      return null;
+    }
+    if (this.selectedAnswer) return [part('', q, this.selectedAnswer, 0)];
+    this._warn('⚠️ Choose an answer first.');
+    return null;
+  },
+
   confirmAnswer() {
     const q = this.currentBank[this.currentIndex];
     if (this.questionLocked) return;
-    const missBefore = this.missedQuestions.length;   // this question's misses come after (logAnswers)
-    const whyOf = (data, pick) => (data.why && data.why[pick]) || '';
+    const parts = this._answered(q);
+    if (!parts) return;
 
-    let correct, pointsEarned = 0, partsRight = 0;
-
-    if (q.type === 'ebsr') {
-      if (!this.ebsrSelections || !this.ebsrSelections.A || !this.ebsrSelections.B) {
-        // question 10: Part B has no list — say where its answer is
-        this._warn(q.hot && this.ebsrSelections && this.ebsrSelections.A && !this.ebsrSelections.B
-          ? '⚠️ For Part B, click one sentence in the paragraphs.'
-          : '⚠️ Answer both Part A and Part B before you confirm.');
-        return;
-      }
-      const rightA = this.ebsrSelections.A === q.partA.answer;
-      const rightB = this.ebsrSelections.B === q.partB.answer;
-      partsRight   = (rightA ? 1 : 0) + (rightB ? 1 : 0);
-      pointsEarned = partsRight;
-      correct      = partsRight === 2;
-
-      [['A', q.partA, rightA, 0], ['B', q.partB, rightB, 1]].forEach(([part, data, right, idx]) => {
-        if (right) return;
-        this.missedQuestions.push({
-          id: `${q.id}.${part}`,
-          q: data.q,
-          skill: skillFor(q, idx),
-          yourAnswer: this.ebsrSelections[part],
-          correct: data.answer,
-          explanation: whyOf(data, this.ebsrSelections[part])
-        });
-      });
-    } else {
-      if (!this.selectedAnswer) return;
-      correct = this.selectedAnswer === q.answer;
-      pointsEarned = correct ? 1 : 0;
-      if (!correct) {
-        this.missedQuestions.push({
-          id: q.id, q: q.q, skill: skillFor(q, 0),
-          yourAnswer: this.selectedAnswer, correct: q.answer,
-          explanation: whyOf(q, this.selectedAnswer)
-        });
-      }
-    }
+    const misses = parts.filter(p => !p.right).map(p => ({
+      id: p.id,
+      q: p.data.q,
+      skill: p.skill,
+      yourAnswer: p.picked,
+      pick: p.pick,
+      correct: p.data.answer,
+      explanation: p.data.why[p.picked]
+    }));
+    const points = parts.length - misses.length;
+    const correct = !misses.length;
 
     this.questionLocked = true;
-    this.score += pointsEarned;
-    logAnswers(q, this.missedQuestions.slice(missBefore));   // 📍 Right Now: a box per scored part
+    this.score += points;
+    this.missedQuestions.push(...misses);
+    this.picks = Object.assign({}, this.picks, ...parts.map(p => ({ [p.id]: p.pick })));   // saved with the student's place (saveProgress)
+    logAnswers(parts);   // 📍 Right Now: a box per scored part
     this.streak = correct ? this.streak + 1 : 0;
 
-    // Freeze the item and mark it up: the right choice green; the student's wrong pick red
-    answerControls().forEach(el => { el.disabled = true; });
-    if (q.type === 'ebsr') {
-      [['A', q.partA], ['B', q.partB]].forEach(([part, data]) => {
-        document.querySelectorAll(`.answer-btn[data-part="${part}"]`).forEach(btn => {
-          if (btn.dataset.answer === data.answer)                     btn.classList.add('correct');
-          else if (btn.dataset.answer === this.ebsrSelections[part])   btn.classList.add('incorrect');
-        });
-      });
-      // question 10: the key sentence green, a wrong clicked sentence red
-      if (q.hot) document.querySelectorAll('#excerpt-box .ht-sent').forEach(sp => {
-        sp.classList.add('locked-choice');
-        if (sp.dataset.answer === q.partB.answer)               sp.classList.add('correct');
-        else if (sp.dataset.answer === this.ebsrSelections.B)   sp.classList.add('incorrect');
-      });
-    } else {
-      document.querySelectorAll('.answer-btn').forEach(btn => {
-        if (btn.dataset.answer === q.answer)                 btn.classList.add('correct');
-        else if (btn.dataset.answer === this.selectedAnswer) btn.classList.add('incorrect');
-      });
-    }
+    const kind   = feedbackKind(this.currentForm);   // 'why' | 'mark' | 'none'
+    const whyOn  = kind === 'why';
+    const markOn = kind !== 'none';
 
-    /* FEEDBACK AFTER EVERY QUESTION, IN EVERY PART (the rebuild, 11/20): ✅ or ❌, the Why for the choice the student
-       picked (the drafts give every choice one), and after a miss the right answer — then it reads itself aloud.
-       A two-part question: Part A and Part B, each its own ✅ / ❌ and Why. */
-    const partial = q.type === 'ebsr' && partsRight === 1;
+    // Freeze the item and mark it up: the right choice green ('why'); the student's pick green or red ('why', 'mark')
+    answerControls().forEach(el => { el.disabled = true; if (el.classList.contains('ht-sent')) el.setAttribute('aria-disabled', 'true'); });
+    parts.forEach(p => document.querySelectorAll(`#answers [data-answer]${p.label ? `[data-part="${p.label}"]` : ''}`).forEach(el => {
+      const isRight = el.dataset.answer === p.data.answer, isPicked = el.dataset.answer === p.picked;
+      if (whyOn && isRight) el.classList.add('correct');
+      else if (markOn && isPicked) el.classList.add(isRight ? 'correct' : 'incorrect');
+    }));
+
+    this._showFeedback(kind === 'none' ? 'saved' : correct ? 'correct' : points ? 'partial' : 'incorrect',
+      this._feedbackHTML(parts, points, kind), kind !== 'none');
+  },
+
+  /* FEEDBACK AFTER EVERY QUESTION: ✅ or ❌, then one short line for each idea (.fb-line), each read by itself: the Why for
+     the choice picked, and after a miss the right answer. A two-part question: Part A and Part B, each its own block. On the
+     tests: TEST_FEEDBACK (see CONFIG). */
+  _feedbackHTML(parts, points, kind) {
+    const line = (html, cls = '') => `<div class="fb-line${cls ? ' ' + cls : ''}">${html}</div>`;
+    if (kind === 'none') return line('✔️ <strong>Your answer is saved.</strong>', 'fb-head');
+    const head = points === parts.length
+      ? `✅ <strong>Correct!</strong>${parts.length > 1 ? ' You got both parts right.' : ''}`
+      : points ? '⚠️ <strong>1 of 2 parts right.</strong> You earned 1 point.'
+        : `❌ <strong>Not quite.</strong>${parts.length > 1 ? ' Neither part was right.' : ''}`;
+    if (kind === 'mark' && parts.length === 1) return line(head, 'fb-head');
+    const body = p => {
+      const label = p.label ? `<strong class="fb-label">Part ${p.label}:</strong> ${p.right ? '✅' : '❌'} ` : '';
+      if (kind === 'mark') return line(label + (p.right ? 'Right.' : 'Not quite.'));
+      return line(`${label}<span class="fb-why">${rich(p.data.why[p.picked])}</span>`) +
+        (p.right ? '' : line(`The right answer is: <strong>${choiceHTML(p.data.answer)}</strong>`, 'fb-right'));
+    };
+    return line(head, 'fb-head') + parts.map(p => `<div class="fb-part${p.right ? ' fb-ok' : ' fb-miss'}"${p.label ? ` data-part="${p.label}"` : ''}>${body(p)}</div>`).join('');
+  },
+
+  /* The feedback under the question, with its 🔊; it reads itself (next-waits.js holds Next until the voice is done) */
+  _showFeedback(look, html, aloud) {
     const fb = document.getElementById('feedback');
-    fb.className = 'feedback-box ' + (correct ? 'correct' : partial ? 'partial' : 'incorrect');
+    fb.className = 'feedback-box ' + look;
     fb.style.display = 'block';
-    const said = (data, pick, right, label) =>
-      `<div class="fb-part${right ? ' fb-ok' : ' fb-miss'}"${label ? ` data-part="${label}"` : ''}>` +
-      (label ? `<strong class="fb-label">Part ${label}:</strong> ${right ? '✅' : '❌'} ` : '') +
-      `<span class="fb-why">${esc(whyOf(data, pick))}</span>` +
-      (right ? '' : `<div class="fb-right">The right answer is: <strong>${choiceHTML(data.answer)}</strong></div>`) + `</div>`;
-    let html;
-    if (q.type === 'ebsr') {
-      const head = correct
-        ? `✅ <strong>Correct!</strong> You got both parts right.`
-        : partial
-          ? `⚠️ <strong>1 of 2 parts right.</strong> You earned 1 point.`
-          : `❌ <strong>Not quite.</strong> Neither part was right.`;
-      html = `<div class="fb-head">${head}</div>` +
-        said(q.partA, this.ebsrSelections.A, this.ebsrSelections.A === q.partA.answer, 'A') +
-        said(q.partB, this.ebsrSelections.B, this.ebsrSelections.B === q.partB.answer, 'B');
-    } else {
-      html = `<div class="fb-head">${correct ? '✅ <strong>Correct!</strong>' : '❌ <strong>Not quite.</strong>'}</div>` +
-        said(q, this.selectedAnswer, correct, '');
-    }
-
-    // Feedback read-aloud button; the feedback reads itself (next-waits.js holds Next until the voice is done)
-    const fbSpeakBtn = document.createElement('button');
-    fbSpeakBtn.className = 'speak-btn';
-    fbSpeakBtn.id = 'fb-speak-btn';
-    fbSpeakBtn.style.cssText = 'float:left;margin:0 10px 4px 0;';
-    fbSpeakBtn.textContent = '🔊';
-    fbSpeakBtn.title = 'Read this aloud';
-    const fbBody = document.createElement('div');
-    fbBody.className = 'fb-body';
-    fbBody.innerHTML = html;
-    fb.innerHTML = '';
-    fb.appendChild(fbSpeakBtn);
-    fb.appendChild(fbBody);
-    fbSpeakBtn.onclick = () => speakSpans(fbSpeakBtn, fbBody, READ_RATE);
-
+    fb.innerHTML = (aloud ? '<button class="speak-btn" id="fb-speak-btn" title="Read this aloud" aria-label="Read this aloud">🔊</button>' : '') + `<div class="fb-body">${html}</div>`;
     document.getElementById('confirm-btn').classList.add('hidden');
     document.getElementById('score-text').textContent = `${getFirstName(this.studentName)} · ${this.score}`;
     this._renderStreak();
     this.saveProgress();
     this.startNextTimer();
+    if (!aloud) return;
+    const btn = document.getElementById('fb-speak-btn');
+    btn.onclick = () => speakLines(btn, fb.querySelectorAll('.fb-line'));
     stopActiveSpeech();
-    speakSpans(fbSpeakBtn, fbBody, READ_RATE);
+    btn.onclick();
   },
 
   /* ── NEXT QUESTION ── */
@@ -2118,6 +2422,7 @@ const app = {
     const total = bankPoints(this.currentBank);
     const pct   = Math.round((this.score / total) * 100);
     const date  = new Date();
+    const real  = isTest(this.currentForm) ? realTestScore(this.currentBank, this.picks, this.missedQuestions) : null;
 
     const scores   = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
     const attemptNum = this.currentAttemptNum || 1;
@@ -2135,7 +2440,8 @@ const app = {
         elapsed: this.timerSeconds,
         date:    date.toLocaleDateString(),
         time:    date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        done:    true
+        done:    true,
+        ...(real ? { real: real.right, realTotal: real.total } : {})   // the real test's way, for the menu (tests only)
       });
       localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
     }
@@ -2156,13 +2462,10 @@ const app = {
     document.getElementById('final-score-sub').textContent = SHARE_MODE
       ? `${partName} · Guest view — this score was not saved`
       : `${partName} · Try ${attemptNum} · ${this.studentName}`;
-    // what opens next (the gates): the Warm Up → the Review → Test A, at 70% of the points
-    const nextNote = document.getElementById('final-next');
-    const opens = { W: 'the Review', R: 'Test A' }[this.currentForm];
-    nextNote.textContent = SHARE_MODE || !opens ? '' : pct >= PASS_PCT
-      ? `🔓 ${score70(this.score, total)} — ${opens} is open!`
-      : `Get ${Math.ceil(PASS_PCT / 100 * total)} of ${total} to open ${opens}. You can try again.`;
-    nextNote.classList.toggle('hidden', !nextNote.textContent);
+    this._showNextStep(pct, total);   // what opens next, and 📝 Go to Test A after a passed Practice
+    const realEl = document.getElementById('final-real');
+    realEl.textContent = real ? `On the real test: ${real.right} of ${real.total}` : '';
+    realEl.classList.toggle('hidden', !real);
     document.getElementById('final-msg').textContent = msg;
 
     const pctEl = document.getElementById('final-percent');
@@ -2196,10 +2499,10 @@ const app = {
         this.missedQuestions.map(m =>
           `<div class="missed-item">
             <div class="mi-label">${esc(m.id)}${m.skill ? ` · <span class="mi-skill">${esc(m.skill)}</span>` : ''}</div>
-            <div style="margin:3px 0;">${cue(m.q)}</div>
-            <div>Your answer: <span style="color:var(--danger);">${choiceHTML(m.yourAnswer)}</span></div>
-            <div>✅ Correct: <strong style="color:var(--correct);">${choiceHTML(m.correct)}</strong></div>
-            ${m.explanation ? `<div style="margin-top:5px;font-size:0.85rem;color:#555;font-style:italic;">💡 ${esc(m.explanation)}</div>` : ''}
+            <div style="margin:3px 0;"><strong>${rich(m.q)}</strong></div>
+            <div>Your answer: <div class="mi-yours">${choiceHTML(m.yourAnswer)}</div></div>
+            <div>✅ Correct: <div class="mi-right">${choiceHTML(m.correct)}</div></div>
+            <div class="mi-why">💡 ${rich(m.explanation)}</div>
           </div>`
         ).join('');
     } else {
@@ -2207,6 +2510,33 @@ const app = {
     }
 
     if (pct >= 70) startConfetti(pct);
+  },
+
+  /* WHAT OPENS NEXT (the gates): the Warm Up → the Practice → Test A, at 70% of the points. Both the 🔓 line and the button
+     say only what is true for this student right now: the best try counts, as on the menu, and a finished test is not "open".
+     📝 Go to Test A is Place Value's (12/1, Marcos, a student passed the Practice, then practiced again: "why did he not get
+     pushed to the next review"): after the Practice, only when Test A is really open — passed, school hours, not taken yet,
+     not a guest. */
+  _showNextStep(pct, total) {
+    const note = document.getElementById('final-next'), go = document.getElementById('end-next-btn');
+    const [form, what] = { W: ['R', 'the Practice'], R: ['A', 'Test A'] }[this.currentForm] || [];
+    const name = this.studentName;
+    const best = form && !SHARE_MODE && !testDone(name, form) && bestScore(name, this.currentForm);
+    const earned = best && passed(name, this.currentForm);
+    const score = pct >= PASS_PCT ? score70(this.score, total) : best && `Your best is ${score70(best.score, best.total)}`;
+    note.textContent = !best ? ''
+      : !earned ? `Get ${needFor(this.currentForm)} of ${total} to open ${what}. You can try again.`
+        : formOpen(form) ? `🔓 ${score} — ${what} is open!`
+          : schoolOnly(form) ? `🔓 ${score} — you are ready for ${what}. You take it at school.`
+            : `🔓 ${score} — you are ready for ${what}. Mr. O will open it.`;
+    note.classList.toggle('hidden', !note.textContent);
+    go.classList.toggle('hidden', !(earned && form === 'A' && formOpen('A')));
+  },
+
+  /* 📝 Go to Test A (the score screen) — the same way in as the menu's button */
+  goToTestA() {
+    stopConfetti();
+    this.attemptStart('A');
   },
 
   /* ── SPEAK QUESTION ── */
@@ -2361,7 +2691,7 @@ const app = {
       .good{color:green;font-weight:bold;}.ok{color:orange;font-weight:bold;}.bad{color:red;font-weight:bold;}</style>
       </head><body>
       <h2>🔍 ${SITE_TITLE} · Score Report</h2>
-      <p>Smarter Balanced FIAB Practice · RL.4.1 · Mr. O's 4th Grade · Printed: ${new Date().toLocaleString()}</p>
+      <p>Smarter Balanced FIAB Practice · Reading · Mr. O's 4th Grade · Printed: ${new Date().toLocaleString()}</p>
       <table><tr><th>Name</th><th>Part</th><th>Try</th><th>Score</th><th>%</th><th>Time</th><th>Date</th></tr>${rows}</table>
       </body></html>`;
     const w = window.open('', '_blank');
@@ -2443,6 +2773,7 @@ const app = {
    just the sentence being said (the Read Aloud screen used to go on to its next sentence). */
 function hushReadAloud() {
   introToken++; clearTimeout(introTimer);
+  readAloudHushed = true;
   stopActiveSpeech();
 }
 window.addEventListener('pagehide', hushReadAloud);
@@ -2555,7 +2886,7 @@ else if (location.hash === '#teacher' && teacherUnlocked()) app.openTeacher();  
   btn.textContent = '🔒 Not Open Yet';
   const note = document.createElement('p');
   note.className = 'locked-note';
-  note.textContent = "Mr. O will let you know when this review is ready!";
+  note.textContent = "Mr. O will let you know when this is ready!";
   btn.insertAdjacentElement('afterend', note);
 })();
 
@@ -2572,17 +2903,6 @@ else if (location.hash === '#teacher' && teacherUnlocked()) app.openTeacher();  
   }
 }, true));
 
-/* Question 10's sentences (11/18): one listener for the page, since the paragraph speaker re-draws a paragraph's words. */
-document.addEventListener('click', e => {
-  const sp = e.target.closest && e.target.closest('#excerpt-box .ht-sent');
-  if (sp) app._selectHotSentence(sp);
-});
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
-  const sp = e.target.closest && e.target.closest('#excerpt-box .ht-sent');
-  if (sp) { e.preventDefault(); app._selectHotSentence(sp); }
-});
-
 /* ── PICK UP ON ANY COMPUTER (Marcos 11/12: "i want the kids to have the same experience that they have at home to be
    like they were logging on at school") — spot-sync.js (the same file on every site) keeps a copy of this site's save
    (STORAGE_KEY) on the sheet. At sign-in, checkResume waits for the sheet once (the menu held, "Looking for your saved
@@ -2591,7 +2911,7 @@ if (window.SpotSync) SpotSync.init({
   site: 'sbac-inferences-lit-fiab-review', key: STORAGE_KEY, url: SHEET_URL, app,
   who: () => loggedInName,
   skip: () => SHARE_MODE || reviewMode,
-  // a save of these questions only: an old site's save (Forms A–C) or one from before the words changed is never brought back
+  // a save of these questions only: one from before the words changed is never brought back
   usable: s => Array.isArray(s.currentBank) && s.currentBank.length > 0 && saveIsCurrent(s),
   // finished parts follow the student too (Marcos 11/12: "Make finished parts and unlocks follow kids across computers next?" → "Yes, build it")
   records: [{ key: SCORES_KEY }],
@@ -2603,8 +2923,8 @@ if (window.SpotSync) SpotSync.init({
    school-clock.js (the same file on every test site) says whether it is the school day: Monday–Friday, 8:40 AM–3:10 PM
    (12:50 PM on early-dismissal days), by the clock of the site's own address, not the computer's. Outside it
    Test A and Test B (and their retakes) are shut — each button reads "At school only" — and a test started at
-   school waits for the next school day (its Resume button is shut, with a note). The Warm Up and the Review stay open at
-   home. A test already on the screen at 3:10 goes on. The guest view (?share=), Try it and Teacher Access are never shut. */
+   school waits for the next school day (its Resume button is shut, with a note). The Warm Up and the Practice stay open
+   at home. A test already on the screen at 3:10 goes on. The guest view (?share=), Try it and Teacher Access are never shut. */
 const SCHOOL_NOTE = 'You finish the test at school. It opens on school days from 8:40 to 3:10.';
 function atSchoolNow() { return !window.SchoolClock || SchoolClock.atSchool(); }
 function schoolOnly(form) { return !SHARE_MODE && isTest(form) && testFlag(form) && !atSchoolNow(); }
@@ -2633,6 +2953,13 @@ function applySchoolLock() {
 }
 if (window.SchoolClock) SchoolClock.whenKnown(applySchoolLock);
 setInterval(applySchoolLock, 30000);
+
+/* A GUEST'S END SCREEN (Marcos 12/11, "fix wording bugs"): a guest never signs in, so nothing about staying signed in and no
+   🚪 Sign Out; 📋 Back to My Menu says what a guest's menu is */
+if (SHARE_MODE) {
+  document.querySelector('#end-screen .signout-row').classList.add('hidden');
+  document.querySelector('#end-again-btn .form-btn-sub').textContent = 'Pick any part.';
+}
 
 /* the teacher/admin guest link (share.js, Marcos 11/13): its 🧑‍🏫 Teacher / admin guest button opens the Teacher screen, no PIN */
 if (window.SHARE_TEACHER) window.SHARE_OPEN_TEACHER = () => app.openTeacher();

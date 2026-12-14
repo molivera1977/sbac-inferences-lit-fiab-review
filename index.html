@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>SBAC Practice: Make and Support Inferences (Literary)</title>
-  <link rel="stylesheet" href="style.css?v=il2a" />
+  <!-- Tab icon: a picture of what the site teaches, in its own color (Marcos 12/10: "every site needs to have an icon, this needs to be a standard moving forward" · "can we design to be more specific to what they are") -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='3' y='3' width='94' height='94' rx='20' fill='%236b21a8'/%3E%3Ccircle cx='44' cy='44' r='25' fill='none' stroke='white' stroke-width='8'/%3E%3Cline x1='62' y1='62' x2='82' y2='82' stroke='white' stroke-width='11' stroke-linecap='round'/%3E%3Cpath d='M30 36q7-4 14 0v18q-7-4-14 0zM44 36q7-4 14 0v18q-7-4-14 0z' fill='%23facc15'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=il2-1" />
 </head>
 <body>
 <canvas id="confetti-canvas"></canvas>
@@ -14,7 +16,7 @@
 ══════════════════════════════════════════ -->
 <div class="container">
   <h1>🔍 SBAC Practice: Make &amp; Support Inferences (Literary)</h1>
-  <p class="welcome-sub">Smarter Balanced FIAB Practice · RL.4.1</p>
+  <p class="welcome-sub">Smarter Balanced FIAB Practice · Reading</p>
 
   <div id="start-screen">
 
@@ -51,7 +53,7 @@
         <span class="inf-chip c4">🎯 Theme</span>
       </div>
 
-      <p class="welcome-note">🔥 Warm Up → 📘 Review → 📝 Test A → 📝 Test B · 3 stories and 10 questions each · the answer and why after every question</p>
+      <p class="welcome-note">🔥 Warm Up → 🌱 Practice → 📝 Test A → 📝 Test B · 3 stories and 10 questions each · the answer and why after every question</p>
 
       <button class="lgs-btn" data-guest-key="Every question, the right answer and why. Printable." data-guest-start onclick="app.showReadAloudIntro()">🚀 Let's Get Started!</button>
       <div style="text-align:right;margin-top:10px;">
@@ -68,7 +70,7 @@
       <button type="button" class="start-btn" id="teach-start-btn" onclick="app.teachStart()">▶ Start</button>
     </div>
 
-    <!-- STUDENT LOGIN (hidden until after directions) -->
+    <!-- STUDENT LOGIN (hidden until after How It Works) -->
     <div id="student-login-panel" class="hidden">
 
       <!-- RESUME CARD -->
@@ -114,52 +116,52 @@
         </div>
       </div>
 
-      <!-- STEP 2 — THE FOUR PARTS (the rebuild, 11/20): Warm Up → Review → Test A → Test B -->
+      <!-- STEP 2 — THE FOUR PARTS: Warm Up → Practice → Test A → Test B (.student-only = the gates: a guest has none) -->
       <div id="form-select-section" class="hidden">
-        <!-- Warm Up — 2 takes; a 💡 reminder on every question, read aloud by itself -->
+        <button type="button" id="howto-again" class="howto-again" onclick="app.howtoOpen()">▶ Watch How It Works<span class="howto-again-sub"> (the video)</span></button>
+        <!-- Warm Up — 2 takes; lesson cards before each story (first try); a 💡 reminder on every question -->
         <div class="step-card" id="warm-up-card">
           <span class="step-label">Step 1 — Warm Up</span>
           <div class="start-grid">
-            <button class="start-btn warm-up-btn" id="btn-form-W" onclick="app.attemptStart('W')">🔥 Warm Up<span class="form-btn-sub">3 stories · 10 questions · 💡 reminders read to you</span></button>
+            <button class="start-btn warm-up-btn" id="btn-form-W" onclick="app.attemptStart('W')">🔥 Warm Up<span class="form-btn-sub">3 stories · 10 questions</span></button>
           </div>
-          <p class="form-note">Start here. A reminder is read to you on every question. Get <strong><span data-need="W"></span> of <span data-points="W"></span></strong> points to open the Review.</p>
+          <p class="form-note">Start here. Listen to the lesson cards. A reminder is read to you on every question. <span class="student-only">Get <strong><span data-need="W"></span> of <span data-points="W"></span></strong> points to open the Practice.</span></p>
         </div>
 
-        <!-- Review — 2 takes; no reminders -->
+        <!-- Practice — 2 takes; the hint is behind a button -->
         <div class="step-card" id="review-card">
-          <span class="step-label">Step 2 — Review</span>
+          <span class="step-label">Step 2 — Practice</span>
           <div class="start-grid">
-            <button class="start-btn review-btn" id="btn-form-R" onclick="app.attemptStart('R')">📘 Review<span class="form-btn-sub">3 stories · 10 questions</span></button>
+            <button class="start-btn review-btn" id="btn-form-R" onclick="app.attemptStart('R')">🌱 Practice<span class="form-btn-sub">3 stories · 10 questions</span></button>
           </div>
-          <p class="form-note">Questions like the test, with no reminders. Get <strong><span data-need="R"></span> of <span data-points="R"></span></strong> points to open Test A.</p>
+          <p class="form-note">Questions like the test. Tap 💡 when you want a hint. <span class="student-only">Get <strong><span data-need="R"></span> of <span data-points="R"></span></strong> points to open Test A.</span></p>
         </div>
 
         <!-- Test A — one try; a finished one is locked, a retake needs the Teacher PIN -->
         <div class="step-card" id="test-a-card">
           <span class="step-label">Step 3 — Test A</span>
           <div class="start-grid">
-            <button class="start-btn" id="btn-form-A" onclick="app.attemptStart('A')">📝 Test A<span class="form-btn-sub">3 stories · 10 questions · one try</span></button>
+            <button class="start-btn test-a-btn" id="btn-form-A" onclick="app.attemptStart('A')">📝 Test A<span class="form-btn-sub">3 stories · 10 questions · one try</span></button>
           </div>
-          <p class="form-note">No reminders. You take it one time, at school. Then Test B opens.</p>
+          <p class="form-note">No hints. <span class="student-only">You take it one time, at school. Then Test B opens.</span></p>
         </div>
 
         <!-- Test B — one try, after Test A is finished -->
         <div class="step-card" id="test-b-card">
           <span class="step-label">Step 4 — Test B</span>
           <div class="start-grid">
-            <button class="start-btn" id="btn-form-B" onclick="app.attemptStart('B')">📝 Test B<span class="form-btn-sub">3 stories · 10 questions · one try</span></button>
+            <button class="start-btn test-b-btn" id="btn-form-B" onclick="app.attemptStart('B')">📝 Test B<span class="form-btn-sub">3 stories · 10 questions · one try</span></button>
           </div>
-          <p class="form-note">No reminders. You take it one time, at school.</p>
+          <p class="form-note">No hints. <span class="student-only">You take it one time, at school.</span></p>
         </div>
 
-        <div style="background:#f0f4ff;border:2px solid #a9c4f5;border-radius:12px;
-                     padding:12px 16px;margin-bottom:12px;font-size:0.88rem;color:#2c3e50;line-height:1.6;">
-          📋 <strong>Rules:</strong> Do the Warm Up and the Review as many times as you like. A second try has new stories.
-          Get <strong><span data-need="W"></span> of <span data-points="W"></span></strong> points on the Warm Up. Then the Review opens.
-          Get <strong><span data-need="R"></span> of <span data-points="R"></span></strong> points on the Review. Then Test A opens.
-          Finish Test A. Then Test B opens.
-          You take each <strong>test one time</strong>, at school. After you finish, it locks.
-          Only your teacher can unlock a retake.
+        <div class="rules-box">
+          📋 <strong>Rules:</strong>
+          <span>Do the Warm Up and the Practice as many times as you like. A second try has new stories.</span>
+          <span>Get <strong><span data-need="W"></span> of <span data-points="W"></span></strong> points on the Warm Up. Then the Practice opens.</span>
+          <span>Get <strong><span data-need="R"></span> of <span data-points="R"></span></strong> points on the Practice. Then Test A opens.</span>
+          <span>Finish Test A. Then Test B opens.</span>
+          <span>You take each <strong>test one time</strong>, at school. After you finish, it locks. Only your teacher can unlock a retake.</span>
         </div>
         <div style="text-align:center;margin-bottom:8px;">
           <button class="score-btn" onclick="app.showScores()">📊 View Score History</button>
@@ -198,12 +200,12 @@
       </div>
     </div>
 
-    <div style="background:#f3e8ff;border:2px solid #9b59b6;border-radius:10px;padding:8px 16px;
+    <div style="background:#f3e8ff;border:2px solid #9333ea;border-radius:10px;padding:8px 16px;
                 margin-bottom:14px;display:flex;align-items:center;gap:12px;
-                font-size:0.93rem;font-weight:bold;color:#6c3483;">
+                font-size:0.93rem;font-weight:bold;color:#581c87;">
       <span>📢 Please read this carefully — button unlocks in</span>
-      <div style="flex:1;height:8px;background:#e8d5f5;border-radius:4px;overflow:hidden;">
-        <div id="readaloud-fill" style="height:100%;background:#9b59b6;width:100%;border-radius:4px;transition:width 1s linear;"></div>
+      <div style="flex:1;height:8px;background:#e9d5ff;border-radius:4px;overflow:hidden;">
+        <div id="readaloud-fill" style="height:100%;background:#9333ea;width:100%;border-radius:4px;transition:width 1s linear;"></div>
       </div>
       <span id="readaloud-count" style="min-width:28px;text-align:right;font-size:1rem;">6</span><span>s</span>
     </div>
@@ -214,101 +216,40 @@
        DIRECTIONS SCREEN
   ══════════════════════════════════════════ -->
   <div id="directions-screen" class="hidden">
-    <h2 style="text-align:center;color:var(--primary);margin-top:0;margin-bottom:20px;">📋 How It Works</h2>
-
-    <div class="dir-section login-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">👤 Step 1 — Sign In</h3>
-      </div>
-      <p class="dir-text">Choose your name from the list, then enter your student number and tap Sign In. Guest students will also enter their first name.</p>
-    </div>
-
-    <div class="dir-section form-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">📖 Step 2 — Four Parts, in Order</h3>
-      </div>
-      <p class="dir-text">Start with the Warm Up. Then do the Review. Then take Test A, and then Test B. Each part has three short stories and ten questions. On the Warm Up, a reminder is read to you on every question.</p>
-    </div>
-
-    <div class="dir-section story-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">📚 Read the Story First</h3>
-      </div>
-      <p class="dir-text">Before each set of questions you get the whole story on its own screen. Read it all the way through. Every paragraph has its own speaker button and its own number, so you can find your way back to it later. Once you start the questions the story stays beside them, so you can always look back.</p>
-      <span class="timer-chip chip-blue">📖 3 stories · look back as much as you want</span>
-    </div>
-
-    <div class="dir-section types-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">🧩 Two Kinds of Questions</h3>
-      </div>
-      <p class="dir-text">Some questions are plain multiple choice. Most of them come in two parts. Part A asks you what the story shows — something the author never says straight out. Part B asks you to pick the sentence from the story that proves your answer to Part A. On one question you click a sentence in the story. You have to answer both parts before you can confirm. Each part is worth its own point, so you still get credit for the part you get right.</p>
-      <span class="timer-chip chip-purple">🧩 Part A = the idea · Part B = the proof</span>
-    </div>
-
-    <div class="dir-section attempts-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">🔁 Step 3 — Opening the Next Part</h3>
-      </div>
-      <p class="dir-text">Do the Warm Up and the Review as many times as you like. A second try has new stories. Get <span data-need="W"></span> of <span data-points="W"></span> points on the Warm Up to open the Review. Get <span data-need="R"></span> of <span data-points="R"></span> points on the Review to open Test A. You take each test one time, at school.</p>
-    </div>
-
-    <div class="dir-section read-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">📖 Reading Timer</h3>
-      </div>
-      <p class="dir-text">When each question appears, the answer choices are locked for fifteen seconds. Use that time to read the question and all of the choices carefully before you pick. On these questions the choices are whole sentences from the story, so read every one of them.</p>
-      <span class="timer-chip chip-amber">⏱️ 15 second read lock</span>
-    </div>
-
-    <div class="dir-section soak-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">⏳ Thinking Timer</h3>
-      </div>
-      <p class="dir-text">After you confirm your answer, you see if it is right, and why. It is read to you. Wait eight seconds before moving on. This gives your brain time to process the feedback — right or wrong!</p>
-      <span class="timer-chip chip-teal">⏳ 8 second pause</span>
-    </div>
-
-    <div class="dir-section timer-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">⏱ Overall Timer</h3>
-      </div>
-      <p class="dir-text">A timer runs the whole time. It is not a countdown — there is no time limit. It only tracks how long you take so your teacher can see your progress.</p>
-      <span class="timer-chip chip-green">📊 No pressure — no time limit!</span>
-    </div>
-
-    <!-- 15s instruction lock bar -->
-    <div style="background:#f3e8ff;border:2px solid #9b59b6;border-radius:10px;padding:8px 16px;
-                margin-bottom:14px;display:flex;align-items:center;gap:12px;
-                font-size:0.93rem;font-weight:bold;color:#6c3483;">
-      <span>📜 Read all directions — button unlocks in</span>
-      <div style="flex:1;height:8px;background:#e8d5f5;border-radius:4px;overflow:hidden;">
-        <div id="instruct-fill" style="height:100%;background:#9b59b6;width:100%;border-radius:4px;transition:width 0.25s linear;"></div>
-      </div>
-      <span id="instruct-count" style="min-width:28px;text-align:right;font-size:1rem;">15</span><span>s</span>
-    </div>
-    <button id="ready-btn" class="ready-btn" onclick="app.showLogin()">⏳ Read the directions above first…</button>
+    <h2 style="text-align:center;color:var(--primary);margin-top:0;margin-bottom:14px;">📋 How It Works</h2>
+    <!-- Marcos 12/11: "Im thinking of getting rid of the directions page in exchange for a short video. The directions get
+         ignored" → "go with it". A short video made from this site's real screens, in Ava: one for students, one for
+         guests (howto/). script.js HOW IT WORKS picks it, plays it, and opens the button when it ends; after that this
+         page is skipped and ▶ Watch How It Works on the menu plays it again. -->
+    <video id="howto-video" class="howto-video" playsinline preload="auto" controls controlslist="nodownload noplaybackrate" disablepictureinpicture></video>
+    <p id="howto-wait" class="howto-wait">▶ Watch the video to the end. Then the button opens.</p>
+    <button id="ready-btn" class="ready-btn" onclick="app.showLogin()">⏳ Watch the video first…</button>
   </div>
 
   <!-- ══════════════════════════════════════════
-       PASSAGE SCREEN — the whole story, before its questions
+       LESSON CARDS (the Warm Up) — before a story, one card at a time; filled in by script.js (_renderCard)
+  ══════════════════════════════════════════ -->
+  <div id="cards-screen" class="hidden">
+    <div class="passage-badge">
+      <span class="q-badge-pill" id="cards-progress">📘 Lesson card 1 of 4</span>
+      <button type="button" class="cards-btn hidden" id="cards-back-btn" onclick="app._leaveCards()">📖 Back to the story</button>
+      <span class="score-badge" id="cards-then"></span>
+    </div>
+    <div id="learn-card" class="learn-card"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       STORY SCREEN — the whole story, before its questions
   ══════════════════════════════════════════ -->
   <div id="passage-screen" class="hidden">
     <div class="passage-badge">
       <span class="q-badge-pill" id="passage-progress">Story 1 of 3</span>
+      <button type="button" class="cards-btn hidden" id="cards-again-btn" onclick="app.cardsAgain()">📘 See the lesson cards</button>
       <span class="score-badge" id="passage-qcount">4 questions coming up</span>
     </div>
     <div id="passage-body"></div>
 
-    <!-- passage read lock bar -->
+    <!-- story read lock bar -->
     <div id="passage-lock-bar" class="passage-lock-bar">
       <span>📖 Read the whole story — button unlocks in</span>
       <div class="reading-timer-fill-wrap"><div class="reading-timer-fill" id="passage-lock-fill"></div></div>
@@ -322,28 +263,25 @@
   ══════════════════════════════════════════ -->
   <div id="quiz-screen" class="hidden">
     <div id="tab-warning-banner" class="hidden" style="background:#fde8f0;border:2px solid #f48fb1;border-radius:10px;padding:8px 16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;font-size:0.88rem;font-weight:bold;color:#ad1457;">
-      <span>⚠️ Please stay on this page during the review.</span>
+      <span>⚠️ Please stay on this page while you work.</span>
       <button onclick="document.getElementById('tab-warning-banner').classList.add('hidden')" style="background:none;border:none;cursor:pointer;color:#ad1457;font-size:1rem;padding:2px 6px;font-family:inherit;">✕</button>
     </div>
     <div id="review-mode-banner" class="hidden" style="background:#fff3cd;border:2px solid #ffc107;border-radius:10px;padding:7px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;font-weight:bold;color:#856404;">
-      <span>🔍 Teacher Review Mode — auto-run</span>
+      <span>🔍 Teacher mode — auto-run</span>
       <button onclick="app.exitReviewMode()" style="background:none;border:1px solid #ffc107;border-radius:6px;padding:3px 10px;cursor:pointer;font-family:inherit;font-weight:bold;color:#856404;font-size:0.78rem;">✕ Exit</button>
     </div>
     <div class="q-badge">
       <span class="q-badge-pill" id="progress-text">Question 1 of 10</span>
+      <div class="timer-display" id="timer-display">00:00</div>
       <span class="score-badge" id="score-text">Score: 0</span>
     </div>
 
     <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
     <div class="streak-bar" id="streak-bar"></div>
 
-    <div class="timer-row">
-      <div class="timer-display" id="timer-display">00:00</div>
-    </div>
-
     <div class="quiz-body">
       <!-- the story stays beside the questions the whole time -->
-      <aside class="story-panel" id="quiz-story-panel" aria-label="Story passage"></aside>
+      <aside class="story-panel" id="quiz-story-panel" aria-label="The story"></aside>
 
       <div class="quiz-main">
         <!-- Reading lock bar (15s) -->
@@ -353,7 +291,7 @@
           <span class="reading-timer-count" id="reading-count">15</span><span>s</span>
         </div>
 
-        <!-- question 7: "Read the paragraph." and the paragraph, on their own lines above the question -->
+        <!-- question 7: "Read the paragraph." and the story's paragraph -->
         <div id="question-lead" class="question-lead hidden"></div>
 
         <div class="question-header">
@@ -361,7 +299,7 @@
           <h2 id="question-text"></h2>
         </div>
 
-        <!-- 💡 the Warm Up's reminder (a two-part question carries it under Part A) -->
+        <!-- 💡 the Warm Up's reminder, the Practice's hint (a two-part question carries it under Part A) -->
         <div id="hint-slot"></div>
 
         <div class="options-grid" id="answers" role="radiogroup" aria-label="Answer choices"></div>
@@ -390,18 +328,21 @@
     <h2 id="end-title" style="text-align:center;">🎉 Complete!</h2>
     <p id="final-score-sub" style="text-align:center;color:#666;margin-bottom:0;"></p>
     <span id="final-percent"></span>
+    <p id="final-real" class="final-real hidden"></p>
     <p id="final-msg" style="font-size:1.3rem;text-align:center;"></p>
     <p id="final-next" class="final-next hidden"></p>
     <div id="skill-section" class="skill-list hidden">
-      <h3>🎯 Skills to Review:</h3>
+      <h3>🎯 Skills to practice:</h3>
       <div id="skill-items"></div>
     </div>
     <div id="missed-section" class="missed-list hidden">
-      <h3>📋 Questions to Review:</h3>
+      <h3>📋 Questions you missed:</h3>
       <div id="missed-items"></div>
     </div>
     <div class="end-btns">
-      <button class="start-btn" onclick="app.tryAgain()">📋 Back to My Menu<span class="form-btn-sub">Pick the next part. You stay signed in.</span></button>
+      <!-- after a passed Practice, when Test A is really open (script.js _showNextStep) -->
+      <button class="start-btn next-step-btn hidden" id="end-next-btn" onclick="app.goToTestA()">📝 Go to Test A<span class="form-btn-sub">You passed the Practice! Test A is open now. One try.</span></button>
+      <button class="start-btn" id="end-again-btn" onclick="app.tryAgain()">📋 Back to My Menu<span class="form-btn-sub">Pick the next part. You stay signed in.</span></button>
     </div>
     <div class="signout-row" style="text-align:center;margin-top:14px;">
       <button class="signout-btn" onclick="app.restart()">🚪 Sign Out<span class="signout-sub">Only when you are all done. You will go back to the start.</span></button>
@@ -413,10 +354,10 @@
   ══════════════════════════════════════════ -->
   <div id="scoreboard-screen" class="hidden">
     <h2 style="color:var(--primary);text-align:center;">📊 Score History</h2>
-    <div id="sb-lock-bar" class="hidden" style="background:#f3e8ff;border:2px solid #9b59b6;border-radius:10px;padding:8px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;font-size:0.88rem;font-weight:bold;color:#6c3483;">
-      <span>📖 Take a moment to review your scores — buttons unlock in</span>
-      <div style="flex:1;height:8px;background:#e8d5f5;border-radius:4px;overflow:hidden;">
-        <div id="sb-lock-fill" style="height:100%;background:#9b59b6;width:100%;border-radius:4px;transition:width 0.25s linear;"></div>
+    <div id="sb-lock-bar" class="hidden" style="background:#f3e8ff;border:2px solid #9333ea;border-radius:10px;padding:8px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;font-size:0.88rem;font-weight:bold;color:#581c87;">
+      <span>📖 Take a moment to look at your scores — buttons unlock in</span>
+      <div style="flex:1;height:8px;background:#e9d5ff;border-radius:4px;overflow:hidden;">
+        <div id="sb-lock-fill" style="height:100%;background:#9333ea;width:100%;border-radius:4px;transition:width 0.25s linear;"></div>
       </div>
       <span id="sb-lock-count" style="min-width:28px;text-align:right;">60</span><span>s</span>
     </div>
@@ -445,9 +386,8 @@
 
   <!-- ══════════════════════════════════════════
        TEACHER SCREEN (Marcos 11/8: "update the sbac reviews" — the Teacher screen of 10/28): Teacher Access asks the
-       PIN in the page, then one screen — a part (and a take for the Warm Up and the Review), then 👀 Try it as a student
-       or ✅ Answer key. Any part; nothing has to be done first. No Slide Mode: a review has no lesson to teach from.
-       Filled in by script.js.
+       PIN in the page, then one screen — a part (and a take for the Warm Up and the Practice), then 👀 Try it as a
+       student, ✅ Answer key or 🖨️ Print the test. Any part; nothing has to be done first. Filled in by script.js.
   ══════════════════════════════════════════ -->
   <div id="teacher-screen" class="hidden">
     <div class="t-bar">
@@ -463,8 +403,9 @@
     </div>
     <p class="t-picked" id="t-picked"></p>
     <div class="t-actions">
-      <button type="button" class="t-act" id="t-try" onclick="app.teacherTry()">👀 Try it as a student<span>You answer, like a student: each story, then its questions, to the score. ⏩ Skip the wait opens anything that is shut. Nothing is saved.</span></button>
+      <button type="button" class="t-act" id="t-try" onclick="app.teacherTry()">👀 Try it as a student<span>You answer, like a student: the lesson cards (Warm Up), each story, then its questions, to the score. ◀ ▶ go to any card, story or question. ⏩ Skip the wait opens anything that is shut. Nothing is saved.</span></button>
       <button type="button" class="t-act" id="t-key" onclick="app.teacherKey()">✅ Answer key<span>Every question of this part and take, story by story: the right answer marked, and the why of every choice. You can print it.</span></button>
+      <button type="button" class="t-act" id="t-test" onclick="app.teacherTest()">🖨️ Print the test<span>The stories and questions on paper, with no answers marked. Hand it out and go over it together. Its letters match the Answer key.</span></button>
     </div>
   </div>
 
@@ -476,6 +417,16 @@
       <button type="button" class="t-exit" id="key-back-btn" onclick="app.openTeacher()">← Teacher screen</button>
     </div>
     <div id="key-body"></div>
+  </div>
+
+  <!-- 🖨️ PRINT THE TEST (Teacher screen): no answers; filled in by script.js (teacherTest) and test-print.js -->
+  <div id="test-screen" class="hidden">
+    <div class="t-bar">
+      <span class="t-title" id="test-title">🖨️ Print the test</span>
+      <button type="button" class="t-exit" id="test-print-btn" onclick="window.print()">🖨️ Print</button>
+      <button type="button" class="t-exit" id="test-back-btn" onclick="app.openTeacher()">← Teacher screen</button>
+    </div>
+    <div id="test-body"></div>
   </div>
 
   <!-- GLOBAL PIN MODAL -->
@@ -503,31 +454,39 @@
   <span class="teach-bar-what">🧑‍🏫 Trying it as a student · nothing is saved</span>
   <span class="teach-go">
     <button type="button" id="teach-prev" aria-label="Back one" onclick="app.teachStep(-1)">◀</button>
-    <select id="teach-jump" aria-label="Go to a story or a question" onchange="app.teachGo(Number(this.value)); this.blur();"></select>
+    <select id="teach-jump" aria-label="Go to a lesson card, a story or a question" onchange="app.teachGo(Number(this.value)); this.blur();"></select>
     <button type="button" id="teach-next" aria-label="Forward one" onclick="app.teachStep(1)">▶</button>
   </span>
   <button type="button" id="teach-skip" onclick="app.teacherSkipWait()">⏩ Skip the wait</button>
   <button type="button" id="teach-back" onclick="app.backToTeacher()">← Teacher screen</button>
 </div>
 
-<script src="share.js?v=il2a"></script>
-<script src="form-label.js?v=il2a"></script>
-<!-- Ava reads the site (Marcos 11/16: "work on adding Ava to SBAC"): every line the site can say is recorded ahead in kokoro/
-     (Edge en-US-AvaNeural, -12%, the voice of Base Ten and Module 4), and kokoro-voice.js plays them in place of the
-     device voice. A line with no recording is said by the device voice; ?voice=device turns Ava off. The rebuild's
-     new stories and questions are not recorded yet: they are said by the device voice until they are.
-     Before next-waits.js, which listens to it. -->
-<script src="kokoro/lines.js?v=il2a"></script>
-<script src="kokoro-voice.js?v=il2a"></script>
-<script src="next-waits.js?v=il2a" data-hold='#next-btn, #lc-next'></script>
-<!-- the questions: built from the approved drafts (Warm Up and Review: two takes each) -->
-<script src="data/form_w.js?v=il2a"></script>
-<script src="data/form_r.js?v=il2a"></script>
-<script src="data/form_a.js?v=il2a"></script>
-<script src="data/form_b.js?v=il2a"></script>
-<script src="data/skills.js?v=il2a"></script>
-<script src="school-clock.js?v=il2a"></script>
-<script src="spot-sync.js?v=il2a"></script>
-<script src="script.js?v=il2a"></script>
+<!-- ▶ Watch How It Works, again (from the menu): the same video in a pop-up (script.js HOW IT WORKS) -->
+<div id="howto-modal" class="howto-modal hidden" role="dialog" aria-modal="true" aria-label="How It Works video">
+  <div class="howto-modal-box">
+    <video id="howto-replay" class="howto-video" playsinline preload="none" controls controlslist="nodownload" disablepictureinpicture></video>
+    <button type="button" id="howto-close" class="howto-close" onclick="app.howtoClose()">✕ Close the video<span class="howto-again-sub"> · back to the menu</span></button>
+  </div>
+</div>
+<script src="share.js?v=il2-1"></script>
+<script src="form-label.js?v=il2-1"></script>
+<!-- Ava reads the site: every line the site can say is recorded ahead in kokoro/, and kokoro-voice.js plays the recordings in
+     place of the device voice. The new stories and questions are not recorded yet, so lines.js is an empty list for now and
+     the device voice says them. -->
+<script src="kokoro/lines.js?v=il2-1"></script>
+<script src="kokoro-voice.js?v=il2-1"></script>
+<script src="next-waits.js?v=il2-1" data-hold='#next-btn, #lc-next'></script>
+<!-- the questions: built from the approved drafts by the site's private build step (Warm Up and Practice: two takes each).
+     data/form_a.js, form_b.js, form_c.js and skills.js are September's, for the Teacher Dashboard: this page never loads them. -->
+<script src="data/il2_w.js?v=il2-1"></script>
+<script src="data/il2_r.js?v=il2-1"></script>
+<script src="data/il2_a.js?v=il2-1"></script>
+<script src="data/il2_b.js?v=il2-1"></script>
+<script src="data/il2_skills.js?v=il2-1"></script>
+<script src="data/il2_cards.js?v=il2-1"></script>
+<script src="school-clock.js?v=il2-1"></script>
+<script src="spot-sync.js?v=il2-1"></script>
+<script src="test-print.js?v=il2-1"></script>
+<script src="script.js?v=il2-1"></script>
 </body>
 </html>

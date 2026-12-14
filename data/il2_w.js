@@ -1,7 +1,7 @@
 /* SBAC Practice: Make and Support Inferences (Literary) — Warm Up: take 1 and take 2.
    BUILT from the approved drafts by the site's private build step. Do not edit by hand: the drafts are the
-   source; build again after any change. drafts fingerprint: 88e4c6ae6647 */
-window.FORM_W_V = [
+   source; build again after any change. drafts fingerprint: c4d02146d137 */
+window.IL2_W_V = [
  {
   "passages": [
    {
@@ -872,4 +872,3 @@ window.FORM_W_V = [
   ]
  }
 ];
-window.FORM_W = window.FORM_W_V[0];
